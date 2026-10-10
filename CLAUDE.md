@@ -35,3 +35,4 @@ Alternativ direkt: `keyboard_control.py` → USB-Serial → ESP32 (getestet, lä
 - `pio` liegt im PATH über `~/.zshrc` (Homebrew-PlatformIO wurde entfernt, war veraltet). pygame + pyserial für Python 3.13 installiert.
 - Ausführliche Lab-Notizen (Obsidian): `~/Library/Mobile Documents/com~apple~CloudDocs/Gedankenpalast/Studium/HKUST/ISDN4000V-Unterwasserdrohne/Übungen/ISDN4000V Lab 5 - Thruster Check und Trim.md`
 - `../ROV_ESP32/` (neben Lab6) ist die alte Lab-5-Kopie ohne Stage 4 und ohne Kalibrierung – nicht verwenden.
+- Git: Lab6 ist das Repo, Remote `github.com/julianmundelein-beep/ISDN4000V-Intoduction-to-AUV` (privat), Branch `main`. README.md enthält die Team-Übersicht – bei Kalibrieränderungen README und CLAUDE.md mitpflegen.
