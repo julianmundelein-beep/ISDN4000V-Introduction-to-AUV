@@ -1,1 +1,51 @@
-# ISDN4000V-Intoduction-to-AUV
+# ISDN4000V – Introduction to AUV (HKUST)
+
+Firmware und Steuerprogramme für unser 6-Thruster-ROV.
+
+## Aufbau
+
+```
+Joystick → PC (joystick_pc.py) → TCP :5005 → Raspberry Pi (Pi/joystick_pi.py) → USB-Serial → ESP32 → PCA9685 → ESCs → Thruster
+```
+
+| Pfad | Inhalt |
+|---|---|
+| `ESP/ROV_ESP32/` | PlatformIO-Projekt für das ESP32. Es läuft nur `src/main.cpp`; die Stage-Dateien `0_`–`4_` werden je nach Test dorthin kopiert (aktuell: Stage 4, Remote Control). |
+| `keyboard_control.py` | Tastatursteuerung direkt über USB-Serial (WASD/QE/RF, Leertaste = Stopp). |
+| `joystick_pc.py` | Gamepad am PC, sendet per TCP an den Pi. |
+| `Pi/joystick_pi.py` | Bridge auf dem Raspberry Pi: TCP → Serial, mit Timeout-Stopp. |
+| `CLAUDE.md` | Projektnotizen inkl. Kalibrierung und offener Punkte. |
+
+## Stages (Firmware)
+
+| Datei | Zweck |
+|---|---|
+| `0_PCA9685OutputCheck.cpp` | Einzelnen Ausgang testen (f/r/n) |
+| `1_ThrusterTrimAdjust.cpp` | Neutralwert eines ESC in Ticks finden (+/−/p) |
+| `2_ThrusterChannelMapping.cpp` | Jeden Thruster einzeln laufen lassen (1–6, 0 = Stopp) |
+| `3_ThrusterMotionMatrix.cpp` | Ganze Bewegungen testen (F/B/L/R/Q/E/U/D, I1–I6 invertieren) |
+| `4_RemoteControl.cpp` | Live-Steuerung: `C,surge,sway,yaw,heave` (−1000..1000), `STOP`, Watchdog 500 ms |
+
+## Kalibrierung (Stand 2026-10-10)
+
+| Thruster | Position | Kanal | Neutral (µs) | direction |
+|---|---|---:|---:|---:|
+| T1 | vorne links | 8 (S1) | 1650 | +1 |
+| T2 | vorne rechts | 9 (S2) | 1646 | +1 |
+| T3 | hinten links | 10 (S3) | 1636 | −1 |
+| T4 | hinten rechts | 11 (S4) | 1641 | −1 |
+| T5 | oben links | 13 (S6) | 1646 | −1 |
+| T6 | oben rechts | 12 (S5) | 1641 | −1 |
+
+T5/T6 sind vertauscht montiert, daher die getauschten Kanäle. Richtung von T5/T6 noch im Wasser bestätigen.
+
+## Nutzung
+
+```bash
+# Firmware bauen und hochladen (im Ordner ESP/ROV_ESP32)
+pio run -t upload --upload-port /dev/cu.usbserial-XXX
+pio device monitor            # 115200 Baud; vor dem nächsten Upload mit Ctrl+C beenden
+
+# Tastatursteuerung (benötigt: pip install pygame pyserial)
+python3 keyboard_control.py --port /dev/cu.usbserial-XXX
+```

@@ -1,0 +1,292 @@
+#!/usr/bin/env python3
+"""Raspberry Pi serial bridge for the ROV.
+
+Listens on TCP for packets from scripts/joystick_pc.py and forwards them
+to the ESP32 USB serial port:
+
+    C,surge,sway,yaw,heave\\n
+    STOP\\n
+
+This program does not read a joystick. If the PC disconnects or stops
+sending for TCP_TIMEOUT_S, it writes STOP so the thrusters go neutral.
+"""
+
+import argparse
+import select
+import socket
+import time
+from typing import List, Optional, Tuple
+
+try:
+    import serial
+    from serial.tools import list_ports
+except ModuleNotFoundError:
+    raise SystemExit(
+        "Missing pyserial. Install with:\n"
+        "  python3 -m pip install pyserial"
+    )
+
+
+BAUD_RATE = 115200
+TCP_PORT = 5005
+TCP_TIMEOUT_S = 0.30
+SELECT_TIMEOUT_S = 0.05
+BOOT_WAIT_S = 2.5
+
+ALLOWED_BARE = {"STOP", "STATUS", "0"}
+
+
+def available_ports() -> List[str]:
+    """Return serial port device names visible to pyserial."""
+    return [port.device for port in list_ports.comports()]
+
+
+def preferred_ports() -> List[str]:
+    """Prefer USB serial devices over Bluetooth / unrelated ports."""
+    ports = available_ports()
+    usbish = [
+        device
+        for device in ports
+        if any(token in device for token in ("USB", "ACM", "usbserial", "wchusb", "SLAB"))
+    ]
+    return usbish or ports
+
+
+def select_port(requested_port: Optional[str]) -> str:
+    """Use the requested port, or auto-select when only one USB port is present."""
+    ports = preferred_ports()
+
+    if requested_port:
+        all_ports = available_ports()
+        if requested_port not in all_ports:
+            print(f"Warning: {requested_port} is not in the detected port list.")
+        return requested_port
+
+    if len(ports) == 1:
+        print(f"Auto-selected serial port: {ports[0]}")
+        return ports[0]
+
+    if not ports:
+        raise SystemExit(
+            "No serial ports detected. Connect the ESP32 and try again."
+        )
+
+    print("Multiple serial ports detected:")
+    for port in ports:
+        print(f"  {port}")
+    raise SystemExit(
+        "Specify the ESP32 port, for example:\n"
+        "  python3 scripts/joystick_pi.py --port /dev/ttyUSB0"
+    )
+
+
+def valid_command(line: str) -> bool:
+    """Accept only the ESP32 control protocol, nothing else."""
+    command = line.strip()
+    if not command:
+        return False
+    if command.upper() in ALLOWED_BARE or command == "0":
+        return True
+    if not command.startswith("C,"):
+        return False
+    parts = command.split(",")
+    if len(parts) != 5:
+        return False
+    try:
+        values = [int(part) for part in parts[1:]]
+    except ValueError:
+        return False
+    return all(-1000 <= value <= 1000 for value in values)
+
+
+def send_stop(port: serial.Serial) -> None:
+    """Drive the ESP32 to neutral. Safe to call more than once."""
+    try:
+        port.write(b"STOP\n")
+        port.flush()
+    except serial.SerialException as error:
+        print(f"Serial write failed: {error}")
+
+
+def read_serial_messages(port: serial.Serial) -> None:
+    """Print complete status lines currently waiting from the ESP32."""
+    try:
+        waiting = port.in_waiting
+    except serial.SerialException:
+        return
+    while waiting:
+        line = port.readline().decode("utf-8", errors="replace").strip()
+        if line and line != "OK STOP":
+            print(f"ESP32: {line}")
+        try:
+            waiting = port.in_waiting
+        except serial.SerialException:
+            return
+
+
+def close_client(client: Optional[socket.socket]) -> None:
+    if client is None:
+        return
+    try:
+        client.close()
+    except OSError:
+        pass
+
+
+def handle_client_data(
+    client: socket.socket,
+    buffer: bytes,
+    port: serial.Serial,
+) -> Tuple[Optional[socket.socket], bytes, bool]:
+    """Read TCP bytes. Returns (client or None, leftover buffer, got_command)."""
+    try:
+        chunk = client.recv(1024)
+    except OSError as error:
+        print(f"PC socket error: {error}")
+        close_client(client)
+        send_stop(port)
+        return None, b"", False
+
+    if not chunk:
+        print("PC disconnected.")
+        close_client(client)
+        send_stop(port)
+        print("STOP sent.")
+        return None, b"", False
+
+    buffer += chunk
+    got_command = False
+    while b"\n" in buffer:
+        raw, buffer = buffer.split(b"\n", 1)
+        line = raw.decode("utf-8", errors="replace")
+        if not valid_command(line):
+            print(f"Ignored: {line.strip()!r}")
+            continue
+        command = line.strip().upper() if line.strip().upper() in ALLOWED_BARE else line.strip()
+        if command == "0":
+            command = "STOP"
+        try:
+            port.write((command + "\n").encode("ascii"))
+        except serial.SerialException as error:
+            print(f"Serial write failed: {error}")
+            break
+        got_command = True
+    return client, buffer, got_command
+
+
+def run(port_name: str, listen: str, tcp_port: int) -> None:
+    """Accept one PC client at a time and forward lines to the ESP32."""
+    port = serial.Serial(
+        port=port_name,
+        baudrate=BAUD_RATE,
+        timeout=0,
+        write_timeout=0.2,
+    )
+    print("Serial connected. Waiting 2.5 seconds for ESP32/ESC startup...")
+    time.sleep(BOOT_WAIT_S)
+    port.reset_input_buffer()
+    send_stop(port)
+
+    server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    server.bind((listen, tcp_port))
+    server.listen(1)
+    server.setblocking(False)
+    print(f"Listening on {listen}:{tcp_port}. Waiting for joystick_pc.py ...")
+
+    client: Optional[socket.socket] = None
+    buffer = b""
+    last_rx = 0.0
+    stopped_after_idle = True
+
+    try:
+        while True:
+            readers = [server]
+            if client is not None:
+                readers.append(client)
+            readable, _, _ = select.select(readers, [], [], SELECT_TIMEOUT_S)
+
+            for ready in readable:
+                if ready is server:
+                    conn, addr = server.accept()
+                    conn.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+                    conn.setblocking(False)
+                    if client is not None:
+                        print("Replacing previous PC connection.")
+                        close_client(client)
+                        send_stop(port)
+                    client = conn
+                    buffer = b""
+                    last_rx = time.monotonic()
+                    stopped_after_idle = False
+                    print(f"PC connected: {addr[0]}:{addr[1]}")
+                elif client is not None:
+                    client, buffer, got_command = handle_client_data(
+                        client, buffer, port
+                    )
+                    if got_command:
+                        last_rx = time.monotonic()
+                        stopped_after_idle = False
+
+            if client is not None and not stopped_after_idle:
+                if time.monotonic() - last_rx > TCP_TIMEOUT_S:
+                    send_stop(port)
+                    stopped_after_idle = True
+                    print("No packet from PC; STOP sent.")
+
+            read_serial_messages(port)
+    except KeyboardInterrupt:
+        print("\nInterrupted.")
+    finally:
+        close_client(client)
+        send_stop(port)
+        port.close()
+        server.close()
+        print("STOP sent. Serial port closed.")
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Forward PC joystick TCP packets to the ESP32 serial port."
+    )
+    parser.add_argument(
+        "--port",
+        help="ESP32 serial port, e.g. /dev/ttyUSB0 or /dev/ttyACM0",
+    )
+    parser.add_argument(
+        "--listen",
+        default="0.0.0.0",
+        help="TCP bind address, default 0.0.0.0",
+    )
+    parser.add_argument(
+        "--tcp-port",
+        type=int,
+        default=TCP_PORT,
+        help=f"TCP listen port, default {TCP_PORT}",
+    )
+    parser.add_argument(
+        "--list",
+        action="store_true",
+        help="list serial ports and exit",
+    )
+    return parser.parse_args()
+
+
+def main() -> None:
+    args = parse_args()
+
+    if args.list:
+        ports = available_ports()
+        print("Serial ports:")
+        print("\n".join(ports) if ports else "  (none)")
+        return
+
+    port_name = select_port(args.port)
+    try:
+        run(port_name, args.listen, args.tcp_port)
+    except serial.SerialException as error:
+        raise SystemExit(f"Serial error: {error}") from error
+
+
+if __name__ == "__main__":
+    main()

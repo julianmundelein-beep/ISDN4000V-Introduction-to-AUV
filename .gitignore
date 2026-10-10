@@ -1,0 +1,10 @@
+.DS_Store
+__pycache__/
+*.pyc
+.venv/
+
+# PlatformIO build output (build_dir lives outside the repo anyway)
+.pio/
+
+# Original course template archive, superseded by ESP/ROV_ESP32/
+ESP/ROV_ESP32.zip

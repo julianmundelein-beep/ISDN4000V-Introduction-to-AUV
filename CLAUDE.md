@@ -1,0 +1,37 @@
+# ISDN4000V ROV – Lab 6 (HKUST)
+
+Unterwasser-ROV mit 6 Thrustern. Kommunikation mit dem User auf Deutsch, Schritt für Schritt (User bedient Hardware und Serial Monitor, Claude baut und lädt hoch).
+
+## Signalkette
+Joystick → PC (`joystick_pc.py`) → TCP :5005 → Raspberry Pi (`Pi/joystick_pi.py`) → USB-Serial → ESP32 → I²C (21/22) → PCA9685 (0x40) → ESC → Thruster
+Alternativ direkt: `keyboard_control.py` → USB-Serial → ESP32 (getestet, läuft).
+
+## Firmware (`ESP/ROV_ESP32/`, PlatformIO)
+- Es läuft nur `src/main.cpp`. Für jede Stage den Inhalt der Stage-Datei dorthin kopieren: `0_` Output Check, `1_` Trim, `2_` Channel Mapping, `3_` Motion Matrix, `4_` Remote Control. **Aktuell in main.cpp: Stage 4.**
+- Protokoll Stage 4: `C,surge,sway,yaw,heave\n` (je −1000..1000), `STOP`, `STATUS`. Watchdog 500 ms → alle neutral.
+- Build/Upload: `~/.platformio/penv/bin/pio run -t upload --upload-port /dev/cu.usbserial-130` (im Ordner `ESP/ROV_ESP32`). Port vorher prüfen (`ls /dev/cu.usb*`), ESP32 hängt über einen USB-Hub.
+- Serial Monitor startet der User selbst (`pio device monitor`, 115200, send_on_enter). **Upload schlägt fehl („port is busy“), solange der Monitor läuft** → User vorher Ctrl+C drücken lassen.
+- Build- und Lib-Ordner liegen außerhalb der iCloud (`~/.pio-build/ROV_ESP32`, siehe `platformio.ini`), sonst dauern Builds Minuten.
+
+## Kalibrierung (2026-10-05/10, gilt für Stage 2–4)
+| Thruster | Position | Kanal | Neutral (µs / Ticks) | direction |
+|---|---|---:|---:|---:|
+| T1 | vorne links | 8 (S1) | 1650 / 338 | +1 |
+| T2 | vorne rechts | 9 (S2) | 1646 / 337 | +1 |
+| T3 | hinten links | 10 (S3) | 1636 / 335 | −1 |
+| T4 | hinten rechts | 11 (S4) | 1641 / 336 | −1 |
+| T5 | oben links | **13 (S6)** | 1646 / 337 | −1 |
+| T6 | oben rechts | **12 (S5)** | 1641 / 336 | −1 |
+
+- T5/T6 sind vertauscht montiert, deshalb Kanäle getauscht. Neutralwert gehört zum ESC am Kanal, nicht zur T-Nummer.
+- `neutralUs` ist in µs; µs = Ticks × 20000 / 4096. Umrechnung im Code rundet (`usToTicks`).
+- `direction`: positiv = vorwärts bzw. hoch. T5/T6 an Land widersprüchlich (Process 3 → +1, Stage 3 → −1); −1 ist eingetragen, **im Wasser prüfen**.
+
+## Offen
+- Wassertest (U/D, L/R).
+- Joystick über Pi: `joystick_pc.py` GUI-Text sagt Start=btn 9/Back=btn 8, Code nutzt `BUTTON_START = 6`, `BUTTON_BACK = 4` → mit echtem Gamepad prüfen. Docstrings verweisen auf nicht existierende `scripts/`-Pfade und `joystick_control.py`.
+
+## Umgebung
+- `pio` liegt im PATH über `~/.zshrc` (Homebrew-PlatformIO wurde entfernt, war veraltet). pygame + pyserial für Python 3.13 installiert.
+- Ausführliche Lab-Notizen (Obsidian): `~/Library/Mobile Documents/com~apple~CloudDocs/Gedankenpalast/Studium/HKUST/ISDN4000V-Unterwasserdrohne/Übungen/ISDN4000V Lab 5 - Thruster Check und Trim.md`
+- `../ROV_ESP32/` (neben Lab6) ist die alte Lab-5-Kopie ohne Stage 4 und ohne Kalibrierung – nicht verwenden.
