@@ -56,9 +56,19 @@ BUTTON_BACK = 8   # F310 D-Modus: Back
 BUTTON_START = 9  # F310 D-Modus: Start
 
 
+def wait_for_joysticks(timeout_s: float = 2.0) -> int:
+    """macOS meldet Controller erst nach ein paar Event-Durchlaeufen."""
+    pygame.joystick.init()
+    end = time.monotonic() + timeout_s
+    while pygame.joystick.get_count() == 0 and time.monotonic() < end:
+        pygame.event.pump()
+        time.sleep(0.05)
+    return pygame.joystick.get_count()
+
+
 def list_joysticks() -> List[str]:
     """Initialize pygame just long enough to list connected joysticks."""
-    pygame.joystick.init()
+    wait_for_joysticks()
     names = []
     for index in range(pygame.joystick.get_count()):
         joystick = pygame.joystick.Joystick(index)
@@ -73,8 +83,7 @@ def list_joysticks() -> List[str]:
 
 def select_joystick(requested_index: Optional[int]) -> pygame.joystick.Joystick:
     """Open one joystick. Fail clearly when none or several are present."""
-    pygame.joystick.init()
-    count = pygame.joystick.get_count()
+    count = wait_for_joysticks()
 
     if count == 0:
         raise SystemExit(
