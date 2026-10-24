@@ -20,8 +20,8 @@ static const ThrusterConfig THRUSTERS[] = {
     {9, 1646, -1},  // T2 右前 (Pooltest 2026-10-24: umgedreht)
     {10, 1636, -1}, // T3 左后
     {11, 1641, +1}, // T4 右后 (Pooltest 2026-10-24: umgedreht)
-    {13, 1646, -1}, // T5 上层左 (S6, swapped)
-    {12, 1641, +1}, // T6 上层右 (S5, swapped; Pooltest 2026-10-24: umgedreht)
+    {13, 1646, +1}, // T5 上层左 (S6, swapped; Pooltest 2026-10-24: auf/ab vertauscht)
+    {12, 1641, -1}, // T6 上层右 (S5, swapped; Pooltest 2026-10-24: auf/ab vertauscht)
 };
 
 static const uint8_t THRUSTER_COUNT =

@@ -25,14 +25,21 @@ static ThrusterConfig THRUSTERS[] = {
     {9, 1646, -1},  // T2 右前 (Pooltest 2026-10-24: umgedreht)
     {10, 1636, -1}, // T3 左后
     {11, 1641, +1}, // T4 右后 (Pooltest 2026-10-24: umgedreht)
-    {13, 1646, -1}, // T5 上层左 (S6, swapped)
-    {12, 1641, +1}, // T6 上层右 (S5, swapped; Pooltest 2026-10-24: umgedreht)
+    {13, 1646, +1}, // T5 上层左 (S6, swapped; Pooltest 2026-10-24: auf/ab vertauscht)
+    {12, 1641, -1}, // T6 上层右 (S5, swapped; Pooltest 2026-10-24: auf/ab vertauscht)
 };
 
 static const uint8_t THRUSTER_COUNT =
     sizeof(THRUSTERS) / sizeof(THRUSTERS[0]);
 static const int16_t CONTROL_LIMIT = 1000;
 static const uint16_t MAX_OFFSET_US = 150;
+
+// Schub-Ausgleich je PWM-Seite in Prozent: Propeller schieben in eine
+// Drehrichtung staerker (Thrust asymmetry), dadurch zieht das ROV bei
+// Vorwaertsfahrt schraeg zur Seite. Am Becken per GAIN,ueber,unter einstellbar
+// (z. B. GAIN,100,120), im Flash gespeichert.
+static int16_t gainAbovePct = 100;  // Pulse ueber Neutral
+static int16_t gainBelowPct = 100;  // Pulse unter Neutral
 static const uint16_t MIN_PULSE_US = 1100;
 static const uint16_t MAX_PULSE_US = 1900;
 static const unsigned long COMMAND_TIMEOUT_MS = 500;
@@ -381,6 +388,7 @@ static void applyControl(int surge, int sway, int yaw, int heave) {
     int32_t offsetUs =
         logical[i] * THRUSTERS[i].direction * MAX_OFFSET_US /
         CONTROL_LIMIT;
+    offsetUs = offsetUs * (offsetUs >= 0 ? gainAbovePct : gainBelowPct) / 100;
     int32_t pulseUs = (int32_t)THRUSTERS[i].neutralUs + offsetUs;
     setThruster(i, (uint16_t)pulseUs);
   }
@@ -419,6 +427,27 @@ static void printDirections() {
   Serial.println();
 }
 
+static void printGains() {
+  Serial.printf("GAIN above=%d%% below=%d%%\n", gainAbovePct, gainBelowPct);
+}
+
+static void setGains(int above, int below) {
+  if (above < 50 || above > 200 || below < 50 || below > 200) {
+    Serial.println("ERR GAIN: use GAIN,<above>,<below> in percent, 50..200");
+    return;
+  }
+  stopAll();
+  controlActive = false;
+  gainAbovePct = above;
+  gainBelowPct = below;
+  prefs.begin("rov", false);
+  prefs.putShort("ga", gainAbovePct);
+  prefs.putShort("gb", gainBelowPct);
+  prefs.end();
+  Serial.print("OK ");
+  printGains();
+}
+
 static void loadDirections() {
   prefs.begin("rov", true);
   bool any = false;
@@ -433,9 +462,12 @@ static void loadDirections() {
       }
     }
   }
+  gainAbovePct = prefs.getShort("ga", gainAbovePct);
+  gainBelowPct = prefs.getShort("gb", gainBelowPct);
   prefs.end();
   Serial.print(any ? "Directions (saved values active): " : "Directions (from code): ");
   printDirections();
+  printGains();
 }
 
 static void setDirection(int index, int value) {
@@ -474,6 +506,18 @@ static void handleCommand(String command) {
       calibrateGyro();
     }
     Serial.println("OK ZERO");
+    return;
+  }
+
+  if (command.equalsIgnoreCase("GAIN")) {
+    printGains();
+    return;
+  }
+
+  int gainAbove;
+  int gainBelow;
+  if (sscanf(command.c_str(), "GAIN,%d,%d", &gainAbove, &gainBelow) == 2) {
+    setGains(gainAbove, gainBelow);
     return;
   }
 

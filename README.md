@@ -83,6 +83,8 @@ Steuerprogramm beenden, dann z. B.:
 python3.13 rov_cmd.py DIRS          # aktuelle Richtungen T1..T6
 python3.13 rov_cmd.py DIR,6,+1      # T6 umdrehen (+1 oder -1), wird im ESP32 gespeichert
 ```
+**Schräglauf bei Vorwärtsfahrt** (Propeller in eine Drehrichtung schwächer): `python3.13 rov_cmd.py GAIN,<über>,<unter>` in Prozent (50–200), z. B. `GAIN,100,120`. Wird es schlimmer, andersherum (`GAIN,120,100`). `GAIN` zeigt den aktuellen Wert.
+
 Neue Firmware ohne Box öffnen: `bash flash_via_pi.sh` (baut `src/main.cpp`, flasht über den Pi mit `Pi/tools/esptool4` (esptool 4.5.1), aktualisiert die Bridge).
 
 ### Wenn etwas nicht geht

@@ -16,8 +16,8 @@ static ThrusterConfig THRUSTERS[] = {
     {9, 1646, -1, "T2 front-right"},  // 标定中位 337 tick
     {10, 1636, -1, "T3 rear-left"},   // 标定中位 335 tick
     {11, 1641, +1, "T4 rear-right"},  // 标定中位 336 tick
-    {13, 1646, -1, "T5 upper-left"},  // 标定中位 337 tick (S6, swapped)
-    {12, 1641, +1, "T6 upper-right"}, // 标定中位 336 tick (S5, swapped)
+    {13, 1646, +1, "T5 upper-left"},  // 标定中位 337 tick (S6, swapped)
+    {12, 1641, -1, "T6 upper-right"}, // 标定中位 336 tick (S5, swapped)
 };
 
 static const uint8_t THRUSTER_COUNT =

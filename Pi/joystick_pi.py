@@ -33,7 +33,7 @@ TCP_TIMEOUT_S = 0.30
 SELECT_TIMEOUT_S = 0.05
 BOOT_WAIT_S = 2.5
 
-ALLOWED_BARE = {"STOP", "STATUS", "ZERO", "SCAN", "DIRS", "DIRRESET", "0"}
+ALLOWED_BARE = {"STOP", "STATUS", "ZERO", "SCAN", "DIRS", "DIRRESET", "GAIN", "0"}
 
 
 def available_ports() -> List[str]:
@@ -89,6 +89,11 @@ def valid_command(line: str) -> bool:
         return False
     if command.upper() in ALLOWED_BARE or command == "0":
         return True
+    if command.upper().startswith("GAIN,"):
+        parts = command.split(",")
+        return len(parts) == 3 and all(
+            part.strip().isdigit() and 50 <= int(part) <= 200 for part in parts[1:]
+        )
     if command.upper().startswith("DIR,"):
         parts = command.split(",")
         return (
