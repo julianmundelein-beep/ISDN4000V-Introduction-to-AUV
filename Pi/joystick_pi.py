@@ -49,7 +49,9 @@ def preferred_ports() -> List[str]:
         for device in ports
         if any(token in device for token in ("USB", "ACM", "usbserial", "wchusb", "SLAB"))
     ]
-    return usbish or ports
+    # Nur echte USB-Seriell-Ports; interne UARTs (z. B. /dev/ttyAMA10 am Pi 5)
+    # sind nie der ESP32.
+    return usbish
 
 
 def select_port(requested_port: Optional[str]) -> str:
@@ -195,8 +197,13 @@ def run(port_name: str, listen: str, tcp_port: int) -> None:
     port.reset_input_buffer()
     send_stop(port)
 
-    server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    # "::" lauscht auf IPv6 und IPv4 zugleich. Ohne DHCP hat der Pi am
+    # LAN-Kabel nur eine IPv6-Adresse (raspberrypi.local).
+    family = socket.AF_INET6 if ":" in listen else socket.AF_INET
+    server = socket.socket(family, socket.SOCK_STREAM)
     server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    if family == socket.AF_INET6:
+        server.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_V6ONLY, 0)
     server.bind((listen, tcp_port))
     server.listen(1)
     server.setblocking(False)
@@ -263,8 +270,8 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--listen",
-        default="0.0.0.0",
-        help="TCP bind address, default 0.0.0.0",
+        default="::",
+        help="TCP bind address, default :: (IPv6 and IPv4)",
     )
     parser.add_argument(
         "--tcp-port",
