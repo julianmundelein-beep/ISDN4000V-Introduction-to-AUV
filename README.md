@@ -48,5 +48,5 @@ pio run -t upload --upload-port /dev/cu.usbserial-XXX
 pio device monitor            # 115200 Baud; vor dem nächsten Upload mit Ctrl+C beenden
 
 # Tastatursteuerung (benötigt: pip install pygame pyserial)
-python3 keyboard_control.py --port /dev/cu.usbserial-XXX
+python3.13 keyboard_control.py --port /dev/cu.usbserial-XXX   # python3 (3.15) hat kein pygame
 ```
