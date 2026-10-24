@@ -7,7 +7,7 @@ Joystick → PC (`joystick_pc.py`) → TCP :5005 → Raspberry Pi (`Pi/joystick_
 Alternativ direkt: `keyboard_control.py` → USB-Serial → ESP32 (getestet, läuft).
 
 ## Firmware (`ESP/ROV_ESP32/`, PlatformIO)
-- Es läuft nur `src/main.cpp`. Für jede Stage den Inhalt der Stage-Datei dorthin kopieren: `0_` Output Check, `1_` Trim, `2_` Channel Mapping, `3_` Motion Matrix, `4_` Remote Control. **Aktuell in main.cpp: Stage 4.**
+- Es läuft nur `src/main.cpp`. Für jede Stage den Inhalt der Stage-Datei dorthin kopieren: `0_` Output Check, `1_` Trim, `2_` Channel Mapping, `3_` Motion Matrix, `4_` Remote Control, `5_` Remote Control + Sensoren (MS5837, MPU6050; `SENS`-Zeile alle 200 ms, `ZERO`, `SCAN`; noch ungetestet). **Aktuell in main.cpp: Stage 5** (seit 2026-10-24; I²C-Scan fand nur den PCA9685 an 0x40, keine Sensoren an SDA 21/SCL 22).
 - Protokoll Stage 4: `C,surge,sway,yaw,heave\n` (je −1000..1000), `STOP`, `STATUS`. Watchdog 500 ms → alle neutral.
 - Build/Upload: `~/.platformio/penv/bin/pio run -t upload --upload-port /dev/cu.usbserial-130` (im Ordner `ESP/ROV_ESP32`). Port vorher prüfen (`ls /dev/cu.usb*`), ESP32 hängt über einen USB-Hub.
 - Serial Monitor startet der User selbst (`pio device monitor`, 115200, send_on_enter). **Upload schlägt fehl („port is busy“), solange der Monitor läuft** → User vorher Ctrl+C drücken lassen.

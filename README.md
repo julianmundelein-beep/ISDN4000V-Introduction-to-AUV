@@ -10,7 +10,7 @@ Joystick → PC (joystick_pc.py) → TCP :5005 → Raspberry Pi (Pi/joystick_pi.
 
 | Pfad | Inhalt |
 |---|---|
-| `ESP/ROV_ESP32/` | PlatformIO-Projekt für das ESP32. Es läuft nur `src/main.cpp`; die Stage-Dateien `0_`–`4_` werden je nach Test dorthin kopiert (aktuell: Stage 4, Remote Control). |
+| `ESP/ROV_ESP32/` | PlatformIO-Projekt für das ESP32. Es läuft nur `src/main.cpp`; die Stage-Dateien `0_`–`4_` werden je nach Test dorthin kopiert (aktuell: Stage 5, Remote Control + Sensoren). |
 | `keyboard_control.py` | Tastatursteuerung direkt über USB-Serial (WASD/QE/RF, Leertaste = Stopp). |
 | `joystick_pc.py` | Gamepad am PC, sendet per TCP an den Pi. |
 | `Pi/joystick_pi.py` | Bridge auf dem Raspberry Pi: TCP → Serial, mit Timeout-Stopp. |
@@ -25,6 +25,7 @@ Joystick → PC (joystick_pc.py) → TCP :5005 → Raspberry Pi (Pi/joystick_pi.
 | `2_ThrusterChannelMapping.cpp` | Jeden Thruster einzeln laufen lassen (1–6, 0 = Stopp) |
 | `3_ThrusterMotionMatrix.cpp` | Ganze Bewegungen testen (F/B/L/R/Q/E/U/D, I1–I6 invertieren) |
 | `4_RemoteControl.cpp` | Live-Steuerung: `C,surge,sway,yaw,heave` (−1000..1000), `STOP`, Watchdog 500 ms |
+| `5_RemoteControlSensors.cpp` | Stage 4 + Sensorauslesung (Midterm „Sensor readout“): I²C-Scan beim Start, MS5837-Tiefe (Modell automatisch, Null an der Oberfläche), MPU6050 (Roll/Pitch/Yaw, Beschleunigung, Drehrate); Zeile `SENS …` alle 200 ms; Befehle `ZERO`, `SCAN`. Benötigt `bluerobotics/BlueRobotics MS5837 Library` (in `platformio.ini`). Kompiliert, an Hardware noch ungetestet. |
 
 ## Kalibrierung (Stand 2026-10-10)
 
