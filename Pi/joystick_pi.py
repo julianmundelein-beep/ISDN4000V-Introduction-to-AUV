@@ -92,10 +92,12 @@ def valid_command(line: str) -> bool:
     if command.upper().startswith("TGAIN,"):
         parts = command.split(",")
         return (
-            len(parts) == 3
+            len(parts) in (3, 4)
             and parts[1].strip() in {"1", "2", "3", "4", "5", "6"}
-            and parts[2].strip().isdigit()
-            and 50 <= int(parts[2]) <= 200
+            and all(
+                part.strip().isdigit() and 50 <= int(part) <= 200
+                for part in parts[2:]
+            )
         )
     if command.upper().startswith("GAIN,"):
         parts = command.split(",")

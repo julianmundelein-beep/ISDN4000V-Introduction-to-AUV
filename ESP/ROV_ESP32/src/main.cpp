@@ -38,12 +38,16 @@ static const uint16_t MAX_OFFSET_US = 150;
 // Drehrichtung staerker (Thrust asymmetry), dadurch zieht das ROV bei
 // Vorwaertsfahrt schraeg zur Seite. Am Becken per GAIN,ueber,unter einstellbar
 // (z. B. GAIN,100,120), im Flash gespeichert.
-static int16_t gainAbovePct = 100;  // Pulse ueber Neutral
+// Pooltest 2026-10-25: 120/100 bester Wert.
+static int16_t gainAbovePct = 120;  // Pulse ueber Neutral
 static int16_t gainBelowPct = 100;  // Pulse unter Neutral
 
-// Verstaerkung pro Thruster in Prozent, fuer einzelne schwaechere Thruster
-// (z. B. Stroemung behindert, Propeller anders). Am Becken per TGAIN,n,p.
-static int16_t thrusterGainPct[6] = {100, 100, 100, 100, 100, 100};
+// Verstaerkung pro Thruster und PWM-Seite in Prozent, fuer einzelne Thruster,
+// die in einer Richtung schwaecher schieben. Am Becken per TGAIN,n,ueber,unter
+// (oder TGAIN,n,p fuer beide Seiten).
+// Pooltest 2026-10-25: T3 unter Neutral 150 % (rechts/rueckwaerts gerade).
+static int16_t thrusterGainAbovePct[6] = {100, 100, 100, 100, 100, 100};
+static int16_t thrusterGainBelowPct[6] = {100, 100, 150, 100, 100, 100};
 static const uint16_t MIN_PULSE_US = 1100;
 static const uint16_t MAX_PULSE_US = 1900;
 static const unsigned long COMMAND_TIMEOUT_MS = 500;
@@ -393,7 +397,9 @@ static void applyControl(int surge, int sway, int yaw, int heave) {
         logical[i] * THRUSTERS[i].direction * MAX_OFFSET_US /
         CONTROL_LIMIT;
     offsetUs = offsetUs * (offsetUs >= 0 ? gainAbovePct : gainBelowPct) / 100;
-    offsetUs = offsetUs * thrusterGainPct[i] / 100;
+    offsetUs = offsetUs *
+               (offsetUs >= 0 ? thrusterGainAbovePct[i] : thrusterGainBelowPct[i]) /
+               100;
     int32_t pulseUs = (int32_t)THRUSTERS[i].neutralUs + offsetUs;
     setThruster(i, (uint16_t)pulseUs);
   }
@@ -456,23 +462,28 @@ static void setGains(int above, int below) {
 static void printThrusterGains() {
   Serial.print("TGAIN");
   for (uint8_t i = 0; i < THRUSTER_COUNT; i++) {
-    Serial.printf(" T%u=%d%%", i + 1, thrusterGainPct[i]);
+    Serial.printf(" T%u=%d/%d%%", i + 1, thrusterGainAbovePct[i],
+                  thrusterGainBelowPct[i]);
   }
   Serial.println();
 }
 
-static void setThrusterGain(int index, int pct) {
-  if (index < 1 || index > THRUSTER_COUNT || pct < 50 || pct > 200) {
-    Serial.println("ERR TGAIN: use TGAIN,1..6,<percent 50..200>");
+static void setThrusterGain(int index, int above, int below) {
+  if (index < 1 || index > THRUSTER_COUNT || above < 50 || above > 200 ||
+      below < 50 || below > 200) {
+    Serial.println("ERR TGAIN: use TGAIN,1..6,<above>,<below> (percent 50..200)");
     return;
   }
   stopAll();
   controlActive = false;
-  thrusterGainPct[index - 1] = pct;
+  thrusterGainAbovePct[index - 1] = above;
+  thrusterGainBelowPct[index - 1] = below;
   char key[4];
-  snprintf(key, sizeof(key), "g%u", index - 1);
   prefs.begin("rov", false);
-  prefs.putShort(key, (int16_t)pct);
+  snprintf(key, sizeof(key), "a%u", index - 1);
+  prefs.putShort(key, (int16_t)above);
+  snprintf(key, sizeof(key), "b%u", index - 1);
+  prefs.putShort(key, (int16_t)below);
   prefs.end();
   Serial.print("OK ");
   printThrusterGains();
@@ -496,8 +507,10 @@ static void loadDirections() {
   gainBelowPct = prefs.getShort("gb", gainBelowPct);
   for (uint8_t i = 0; i < THRUSTER_COUNT; i++) {
     char key[4];
-    snprintf(key, sizeof(key), "g%u", i);
-    thrusterGainPct[i] = prefs.getShort(key, thrusterGainPct[i]);
+    snprintf(key, sizeof(key), "a%u", i);
+    thrusterGainAbovePct[i] = prefs.getShort(key, thrusterGainAbovePct[i]);
+    snprintf(key, sizeof(key), "b%u", i);
+    thrusterGainBelowPct[i] = prefs.getShort(key, thrusterGainBelowPct[i]);
   }
   prefs.end();
   Serial.print(any ? "Directions (saved values active): " : "Directions (from code): ");
@@ -551,9 +564,15 @@ static void handleCommand(String command) {
   }
 
   int tgIndex;
-  int tgPct;
-  if (sscanf(command.c_str(), "TGAIN,%d,%d", &tgIndex, &tgPct) == 2) {
-    setThrusterGain(tgIndex, tgPct);
+  int tgAbove;
+  int tgBelow;
+  int tgCount = sscanf(command.c_str(), "TGAIN,%d,%d,%d", &tgIndex, &tgAbove, &tgBelow);
+  if (tgCount == 3) {
+    setThrusterGain(tgIndex, tgAbove, tgBelow);
+    return;
+  }
+  if (tgCount == 2) {
+    setThrusterGain(tgIndex, tgAbove, tgAbove);
     return;
   }
 

@@ -85,7 +85,7 @@ python3.13 rov_cmd.py DIR,6,+1      # T6 umdrehen (+1 oder -1), wird im ESP32 ge
 ```
 **Schräglauf bei Vorwärtsfahrt** (Propeller in eine Drehrichtung schwächer): `python3.13 rov_cmd.py GAIN,<über>,<unter>` in Prozent (50–200), z. B. `GAIN,100,120`. Wird es schlimmer, andersherum (`GAIN,120,100`). `GAIN` zeigt den aktuellen Wert. Anhaltspunkt: Beim Blue Robotics T200 (Lab-4-Folien zeigen diesen Typ) liegt der Rückwärtsschub bei ca. 76–79 % des Vorwärtsschubs (12 V: 3,71 vs. 2,92 kgf; 16 V: 5,25 vs. 4,1 kgf), Ausgleich also etwa 125–130 % auf der schwachen Seite. Quelle: bluerobotics.com, T200 Technical Details.
 
-**Einzelner Thruster schwächer** (ROV dreht beim Vorwärts- oder Seitwärtsfahren): `python3.13 rov_cmd.py TGAIN,<n>,<prozent>` (50–200), `TGAIN` zeigt alle. Diagnose: Klappt diagonal, aber vorwärts/seitwärts dreht → T2 und T3 ungleich (diagonal laufen nur T1+T4).
+**Einzelner Thruster schwächer** (ROV dreht beim Vorwärts- oder Seitwärtsfahren): `python3.13 rov_cmd.py TGAIN,<n>,<über>,<unter>` in Prozent je PWM-Seite (50–200; `TGAIN,<n>,<p>` setzt beide), `TGAIN` zeigt alle. Stand Pooltest 2026-10-25 (als Standard im Code): GAIN 120/100, T3 100/150, T3-Richtung +1. Diagnose: Klappt diagonal, aber vorwärts/seitwärts dreht → T2 und T3 ungleich (diagonal laufen nur T1+T4).
 
 > **Achtung:** `flash_via_pi.sh` schreibt ein komplettes Image ab 0x0 und löscht dabei die gespeicherten Werte (DIR, GAIN, TGAIN). Gefundene Werte deshalb vor dem nächsten Flashen als Standardwerte in `5_RemoteControlSensors.cpp` eintragen.
 
