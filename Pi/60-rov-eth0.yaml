@@ -1,0 +1,10 @@
+# Feste IPv4 fuer das Tether-Kabel (Laptop = 192.168.2.10, Pi = 192.168.2.2).
+# Ergaenzt die cloud-init-Konfiguration (50-cloud-init.yaml); spaetere Datei gewinnt.
+# Internet bekommt der Pi weiter ueber WLAN.
+network:
+  version: 2
+  ethernets:
+    eth0:
+      dhcp4: false
+      addresses: [192.168.2.2/24]
+      optional: true
