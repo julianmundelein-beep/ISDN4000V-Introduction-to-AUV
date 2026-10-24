@@ -36,11 +36,13 @@ WINDOW_SIZE = (820, 500)
 DEADZONE = 0.12
 
 # Same mapping as scripts/joystick_control.py.
+# Gemessen 2026-10-24 am Logitech F310 im D-Modus (Schalter hinten auf D):
+# linker Stick X=0 / Y=1, rechter Stick X=3 / Y=4 (2 und 5 = Trigger).
 AXIS_MAP = {
     "surge": 1,
     "sway": 0,
-    "yaw": 2,
-    "heave": 3,
+    "yaw": 3,
+    "heave": 4,
 }
 
 AXIS_INVERT = {
@@ -50,8 +52,8 @@ AXIS_INVERT = {
     "heave": True,
 }
 
-BUTTON_BACK = 4
-BUTTON_START = 6
+BUTTON_BACK = 8   # F310 D-Modus: Back
+BUTTON_START = 9  # F310 D-Modus: Start
 
 
 def list_joysticks() -> List[str]:

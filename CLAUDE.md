@@ -35,7 +35,7 @@ Pool-Betrieb über Pi: `keyboard_pi.py --host <Pi-IP>` (Tastatur, zeigt SENS) �
 
 ## Offen
 - Wassertest (U/D, L/R).
-- Joystick über Pi: `joystick_pc.py` GUI-Text sagt Start=btn 9/Back=btn 8, Code nutzt `BUTTON_START = 6`, `BUTTON_BACK = 4` → mit echtem Gamepad prüfen. Docstrings verweisen auf nicht existierende `scripts/`-Pfade und `joystick_control.py`.
+- Controller: Logitech F310, **Schalter hinten auf D** (X-Modus wird von macOS nicht erkannt; nach Umschalten neu einstecken). Gemessen 2026-10-24: Start=9, Back=8, linker Stick 0/1, rechter Stick 3/4, Steuerkreuz = Hat 0 → in `joystick_pc.py` eingetragen. Fahrtest mit Controller steht aus. Docstrings verweisen noch auf nicht existierende `scripts/`-Pfade.
 
 ## Umgebung
 - `pio` liegt im PATH über `~/.zshrc` (Homebrew-PlatformIO wurde entfernt, war veraltet). pygame + pyserial für Python 3.13 installiert.
