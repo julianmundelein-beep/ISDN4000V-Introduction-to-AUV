@@ -40,6 +40,10 @@ static const uint16_t MAX_OFFSET_US = 150;
 // (z. B. GAIN,100,120), im Flash gespeichert.
 static int16_t gainAbovePct = 100;  // Pulse ueber Neutral
 static int16_t gainBelowPct = 100;  // Pulse unter Neutral
+
+// Verstaerkung pro Thruster in Prozent, fuer einzelne schwaechere Thruster
+// (z. B. Stroemung behindert, Propeller anders). Am Becken per TGAIN,n,p.
+static int16_t thrusterGainPct[6] = {100, 100, 100, 100, 100, 100};
 static const uint16_t MIN_PULSE_US = 1100;
 static const uint16_t MAX_PULSE_US = 1900;
 static const unsigned long COMMAND_TIMEOUT_MS = 500;
@@ -389,6 +393,7 @@ static void applyControl(int surge, int sway, int yaw, int heave) {
         logical[i] * THRUSTERS[i].direction * MAX_OFFSET_US /
         CONTROL_LIMIT;
     offsetUs = offsetUs * (offsetUs >= 0 ? gainAbovePct : gainBelowPct) / 100;
+    offsetUs = offsetUs * thrusterGainPct[i] / 100;
     int32_t pulseUs = (int32_t)THRUSTERS[i].neutralUs + offsetUs;
     setThruster(i, (uint16_t)pulseUs);
   }
@@ -448,6 +453,31 @@ static void setGains(int above, int below) {
   printGains();
 }
 
+static void printThrusterGains() {
+  Serial.print("TGAIN");
+  for (uint8_t i = 0; i < THRUSTER_COUNT; i++) {
+    Serial.printf(" T%u=%d%%", i + 1, thrusterGainPct[i]);
+  }
+  Serial.println();
+}
+
+static void setThrusterGain(int index, int pct) {
+  if (index < 1 || index > THRUSTER_COUNT || pct < 50 || pct > 200) {
+    Serial.println("ERR TGAIN: use TGAIN,1..6,<percent 50..200>");
+    return;
+  }
+  stopAll();
+  controlActive = false;
+  thrusterGainPct[index - 1] = pct;
+  char key[4];
+  snprintf(key, sizeof(key), "g%u", index - 1);
+  prefs.begin("rov", false);
+  prefs.putShort(key, (int16_t)pct);
+  prefs.end();
+  Serial.print("OK ");
+  printThrusterGains();
+}
+
 static void loadDirections() {
   prefs.begin("rov", true);
   bool any = false;
@@ -464,10 +494,16 @@ static void loadDirections() {
   }
   gainAbovePct = prefs.getShort("ga", gainAbovePct);
   gainBelowPct = prefs.getShort("gb", gainBelowPct);
+  for (uint8_t i = 0; i < THRUSTER_COUNT; i++) {
+    char key[4];
+    snprintf(key, sizeof(key), "g%u", i);
+    thrusterGainPct[i] = prefs.getShort(key, thrusterGainPct[i]);
+  }
   prefs.end();
   Serial.print(any ? "Directions (saved values active): " : "Directions (from code): ");
   printDirections();
   printGains();
+  printThrusterGains();
 }
 
 static void setDirection(int index, int value) {
@@ -506,6 +542,18 @@ static void handleCommand(String command) {
       calibrateGyro();
     }
     Serial.println("OK ZERO");
+    return;
+  }
+
+  if (command.equalsIgnoreCase("TGAIN")) {
+    printThrusterGains();
+    return;
+  }
+
+  int tgIndex;
+  int tgPct;
+  if (sscanf(command.c_str(), "TGAIN,%d,%d", &tgIndex, &tgPct) == 2) {
+    setThrusterGain(tgIndex, tgPct);
     return;
   }
 

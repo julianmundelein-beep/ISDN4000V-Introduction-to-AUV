@@ -7,6 +7,7 @@ Beispiele (Laufrichtung am Becken umdrehen, wird im ESP32 gespeichert):
     python3.13 rov_cmd.py ZERO               Tiefe und Gyro nullen
     python3.13 rov_cmd.py GAIN               Schub-Ausgleich anzeigen
     python3.13 rov_cmd.py GAIN,100,120       Pulse unter Neutral 20 % staerker
+    python3.13 rov_cmd.py TGAIN,3,130        nur Thruster 3 um 30 % staerker
 Steuerprogramm (joystick_pc/keyboard_pi) vorher beenden.
 """
 
