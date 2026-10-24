@@ -83,7 +83,7 @@ Steuerprogramm beenden, dann z. B.:
 python3.13 rov_cmd.py DIRS          # aktuelle Richtungen T1..T6
 python3.13 rov_cmd.py DIR,6,+1      # T6 umdrehen (+1 oder -1), wird im ESP32 gespeichert
 ```
-**Schräglauf bei Vorwärtsfahrt** (Propeller in eine Drehrichtung schwächer): `python3.13 rov_cmd.py GAIN,<über>,<unter>` in Prozent (50–200), z. B. `GAIN,100,120`. Wird es schlimmer, andersherum (`GAIN,120,100`). `GAIN` zeigt den aktuellen Wert.
+**Schräglauf bei Vorwärtsfahrt** (Propeller in eine Drehrichtung schwächer): `python3.13 rov_cmd.py GAIN,<über>,<unter>` in Prozent (50–200), z. B. `GAIN,100,120`. Wird es schlimmer, andersherum (`GAIN,120,100`). `GAIN` zeigt den aktuellen Wert. Anhaltspunkt: Beim Blue Robotics T200 (Lab-4-Folien zeigen diesen Typ) liegt der Rückwärtsschub bei ca. 76–79 % des Vorwärtsschubs (12 V: 3,71 vs. 2,92 kgf; 16 V: 5,25 vs. 4,1 kgf), Ausgleich also etwa 125–130 % auf der schwachen Seite. Quelle: bluerobotics.com, T200 Technical Details.
 
 Neue Firmware ohne Box öffnen: `bash flash_via_pi.sh` (baut `src/main.cpp`, flasht über den Pi mit `Pi/tools/esptool4` (esptool 4.5.1), aktualisiert die Bridge).
 
