@@ -29,9 +29,18 @@ ssh -t "pi@$PI" '
   PORT=$(ls /dev/ttyUSB* /dev/ttyACM* 2>/dev/null | head -1)
   if [ -z "$PORT" ]; then echo "Kein ESP32 am Pi gefunden (USB-Kabel?)"; exit 1; fi
   echo "ESP32 an $PORT"
-  ESPTOOL="env PYTHONPATH=$HOME/esptool4 python3 -m esptool --chip esp32 --port $PORT"
+  # Alte esptool-3-Datei aus frueheren Versuchen entfernen: python3 -m esptool
+  # wuerde sie sonst aus dem aktuellen Ordner laden. Im esptool4-Ordner starten.
+  rm -f ~/esptool.py
+  cd ~/esptool4
+  ESPTOOL="python3 -m esptool --chip esp32 --port $PORT"
+  $ESPTOOL version
   $ESPTOOL --baud 460800 write_flash 0x0 ~/firmware.factory.bin \
     || $ESPTOOL --baud 115200 write_flash 0x0 ~/firmware.factory.bin \
+    || { echo "Dritter Versuch mit laengerer Reset-Wartezeit ..."
+         printf "[esptool]\nreset_delay = 0.5\n" > esptool.cfg
+         $ESPTOOL --baud 115200 write_flash 0x0 ~/firmware.factory.bin; RC=$?
+         rm -f esptool.cfg; [ $RC -eq 0 ]; } \
     || { echo "FLASHEN FEHLGESCHLAGEN - alte Firmware laeuft weiter"; exit 1; }
   echo "FLASHEN OK"
 '
