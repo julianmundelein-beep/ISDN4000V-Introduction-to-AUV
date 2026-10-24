@@ -54,18 +54,29 @@ python3.13 keyboard_control.py --port /dev/cu.usbserial-XXX   # python3 (3.15) h
 
 ## Betrieb über das Tether (Pool)
 
-ESP32 per USB am Pi, Pi per LAN-Kabel (Adapter an der Box) am Laptop. Mac und Pi brauchen feste IPs im selben Netz.
+ESP32 per USB am Pi, Pi per LAN-Kabel (Adapter an der Box) am Laptop. Der Pi bezieht seine Adresse per DHCP; ohne DHCP-Server ist er trotzdem als **`raspberrypi.local`** erreichbar (IPv6 link-local + mDNS). Benutzer `pi`.
 
+> **VPN:** Ein aktives VPN (NordVPN) blockiert die Verbindung zum Pi. Entweder VPN trennen oder in den VPN-Einstellungen den Zugriff aufs lokale Netz erlauben. Für den Betrieb wird kein Internet gebraucht.
+
+### Einmalig: Pi einrichten
 ```bash
-# einmalig: Bridge auf den Pi kopieren und pyserial installieren
-scp Pi/joystick_pi.py <user>@<Pi-IP>:~/
-ssh <user>@<Pi-IP> "python3 -m pip install pyserial"
-
-# auf dem Pi starten (ESP32 meist /dev/ttyUSB0)
-ssh <user>@<Pi-IP> "python3 joystick_pi.py --port /dev/ttyUSB0"
-
-# am Laptop
-python3.13 keyboard_pi.py --host <Pi-IP>
+bash setup_pi.sh          # fragt zweimal nach dem Pi-Passwort
 ```
-Bricht die Verbindung ab oder kommt 0,3 s nichts vom Laptop, schickt der Pi STOP; der ESP32 stoppt zusätzlich nach 500 ms ohne Befehl.
+Kopiert `Pi/joystick_pi.py` auf den Pi und richtet den Dienst `rov-bridge` ein, der bei jedem Einschalten startet und neu startet, falls der ESP32 fehlt oder abstürzt.
 
+### Im Pool (ohne Internet)
+1. VPN am Laptop trennen. Laptop-LAN-Adapter auf DHCP („automatisch“) lassen.
+2. LAN-Kabel Laptop ↔ Box, Pi und ESP32 mit Strom versorgen, ~1 min warten (Pi bootet, Bridge startet selbst).
+3. Prüfen, ob der Pi da ist: `ping6 -c 2 raspberrypi.local`
+4. Steuerung starten: `python3.13 keyboard_pi.py --host raspberrypi.local`
+   - Fenster zeigt „connected“ und die `SENS`-Werte. WASD/QE/RF fahren, Leertaste = Stopp, Z = Tiefe/Gyro nullen, ESC = beenden.
+5. Kabel ab oder Programm beendet → Pi schickt nach 0,3 s STOP, ESP32 stoppt zusätzlich nach 0,5 s selbst.
+
+### Wenn etwas nicht geht
+| Problem | Prüfen |
+|---|---|
+| `ping6` ohne Antwort | VPN wirklich aus? LAN-Lichter an? Pi-LED flackert (bootet)? 1 min warten. |
+| Fenster bleibt „NOT CONNECTED“ | Bridge-Status: `ssh pi@raspberrypi.local systemctl status rov-bridge` |
+| Bridge meldet „No serial ports“ | USB-Kabel ESP32 ↔ Pi prüfen; Dienst startet von selbst neu. |
+| Thruster reagieren falsch herum | `direction` in `4_`/`5_` umdrehen, neu flashen (ESP32 dafür per USB an den Laptop). |
+| Live-Ausgabe der Bridge sehen | `ssh pi@raspberrypi.local journalctl -u rov-bridge -f` |

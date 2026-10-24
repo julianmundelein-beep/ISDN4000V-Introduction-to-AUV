@@ -1,0 +1,16 @@
+[Unit]
+Description=ROV bridge: TCP :5005 -> ESP32 serial
+After=network.target
+
+[Service]
+User=pi
+WorkingDirectory=/home/pi
+Environment=PYTHONUNBUFFERED=1
+# Ohne --port waehlt die Bridge den einzigen USB-Seriell-Port (ESP32) selbst.
+# Ist der ESP32 noch nicht eingesteckt, startet systemd sie alle 3 s neu.
+ExecStart=/usr/bin/python3 /home/pi/joystick_pi.py
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
