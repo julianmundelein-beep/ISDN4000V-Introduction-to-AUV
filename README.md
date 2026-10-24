@@ -61,7 +61,7 @@ ESP32 per USB am Pi, Pi per LAN-Kabel (Adapter an der Box) am Laptop. Benutzer `
 | Pi | **192.168.2.2** (fest, nach `setup_pi.sh`); zusätzlich `raspberrypi.local` über IPv6 |
 | Laptop | **192.168.2.10**, Maske 255.255.255.0, manuell (Systemeinstellungen → Netzwerk → USB-LAN-Adapter → Details → TCP/IP) |
 
-> **VPN:** NordVPN blockiert IPv6 komplett, also auch `raspberrypi.local`. Über die feste IPv4 `192.168.2.2` sollte es mit VPN gehen (noch ungetestet). Sonst VPN trennen; für den Betrieb wird kein Internet gebraucht. `setup_pi.sh` selbst läuft nur mit getrenntem VPN (nutzt `raspberrypi.local`).
+> **VPN:** NordVPN blockiert IPv6 komplett, also auch `raspberrypi.local`. Über die feste IPv4 `192.168.2.2` geht es mit VPN (getestet 2026-10-24: Laptop → Pi → ESP32 und zurück). Sonst VPN trennen; für den Betrieb wird kein Internet gebraucht. `setup_pi.sh` selbst läuft nur mit getrenntem VPN (nutzt `raspberrypi.local`).
 
 ### Einmalig: Pi einrichten
 ```bash
