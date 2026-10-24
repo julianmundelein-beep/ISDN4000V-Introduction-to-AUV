@@ -33,7 +33,7 @@ TCP_TIMEOUT_S = 0.30
 SELECT_TIMEOUT_S = 0.05
 BOOT_WAIT_S = 2.5
 
-ALLOWED_BARE = {"STOP", "STATUS", "0"}
+ALLOWED_BARE = {"STOP", "STATUS", "ZERO", "SCAN", "0"}
 
 
 def available_ports() -> List[str]:
@@ -108,8 +108,10 @@ def send_stop(port: serial.Serial) -> None:
         print(f"Serial write failed: {error}")
 
 
-def read_serial_messages(port: serial.Serial) -> None:
-    """Print complete status lines currently waiting from the ESP32."""
+def read_serial_messages(
+    port: serial.Serial, client: Optional[socket.socket] = None
+) -> None:
+    """Print status lines from the ESP32 and forward them to the PC client."""
     try:
         waiting = port.in_waiting
     except serial.SerialException:
@@ -117,7 +119,13 @@ def read_serial_messages(port: serial.Serial) -> None:
     while waiting:
         line = port.readline().decode("utf-8", errors="replace").strip()
         if line and line != "OK STOP":
-            print(f"ESP32: {line}")
+            if not line.startswith("SENS"):
+                print(f"ESP32: {line}")
+            if client is not None:
+                try:
+                    client.sendall((line + "\n").encode("utf-8"))
+                except OSError:
+                    pass
         try:
             waiting = port.in_waiting
         except serial.SerialException:
@@ -234,7 +242,7 @@ def run(port_name: str, listen: str, tcp_port: int) -> None:
                     stopped_after_idle = True
                     print("No packet from PC; STOP sent.")
 
-            read_serial_messages(port)
+            read_serial_messages(port, client)
     except KeyboardInterrupt:
         print("\nInterrupted.")
     finally:

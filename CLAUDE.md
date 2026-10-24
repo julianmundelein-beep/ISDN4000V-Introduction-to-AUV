@@ -5,6 +5,7 @@ Unterwasser-ROV mit 6 Thrustern. Kommunikation mit dem User auf Deutsch, Schritt
 ## Signalkette
 Joystick → PC (`joystick_pc.py`) → TCP :5005 → Raspberry Pi (`Pi/joystick_pi.py`) → USB-Serial → ESP32 → I²C (21/22) → PCA9685 (0x40) → ESC → Thruster
 Alternativ direkt: `keyboard_control.py` → USB-Serial → ESP32 (getestet, läuft).
+Pool-Betrieb über Pi: `keyboard_pi.py --host <Pi-IP>` (Tastatur, zeigt SENS) → TCP :5005 → `Pi/joystick_pi.py` (leitet ESP32-Ausgaben zurück). Lokal am Mac getestet 2026-10-24 (Bridge auf 127.0.0.1 mit echtem ESP32); Pi-IP noch unbekannt.
 
 ## Firmware (`ESP/ROV_ESP32/`, PlatformIO)
 - Es läuft nur `src/main.cpp`. Für jede Stage den Inhalt der Stage-Datei dorthin kopieren: `0_` Output Check, `1_` Trim, `2_` Channel Mapping, `3_` Motion Matrix, `4_` Remote Control, `5_` Remote Control + Sensoren (MS5837, MPU6050; `SENS`-Zeile alle 200 ms, `ZERO`, `SCAN`; noch ungetestet). **Aktuell in main.cpp: Stage 5** (seit 2026-10-24; I²C-Scan fand nur den PCA9685 an 0x40, keine Sensoren an SDA 21/SCL 22).

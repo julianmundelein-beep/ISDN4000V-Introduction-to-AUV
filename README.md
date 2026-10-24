@@ -12,8 +12,9 @@ Joystick → PC (joystick_pc.py) → TCP :5005 → Raspberry Pi (Pi/joystick_pi.
 |---|---|
 | `ESP/ROV_ESP32/` | PlatformIO-Projekt für das ESP32. Es läuft nur `src/main.cpp`; die Stage-Dateien `0_`–`4_` werden je nach Test dorthin kopiert (aktuell: Stage 5, Remote Control + Sensoren). |
 | `keyboard_control.py` | Tastatursteuerung direkt über USB-Serial (WASD/QE/RF, Leertaste = Stopp). |
+| `keyboard_pi.py` | Tastatursteuerung über das Tether: PC → TCP :5005 → Pi → ESP32. Zeigt die `SENS`-Zeilen an, Z = Tiefe/Gyro nullen. |
 | `joystick_pc.py` | Gamepad am PC, sendet per TCP an den Pi. |
-| `Pi/joystick_pi.py` | Bridge auf dem Raspberry Pi: TCP → Serial, mit Timeout-Stopp. |
+| `Pi/joystick_pi.py` | Bridge auf dem Raspberry Pi: TCP → Serial, mit Timeout-Stopp; schickt die Ausgaben des ESP32 (z. B. `SENS`) an den PC zurück. |
 | `CLAUDE.md` | Projektnotizen inkl. Kalibrierung und offener Punkte. |
 
 ## Stages (Firmware)
@@ -50,3 +51,21 @@ pio device monitor            # 115200 Baud; vor dem nächsten Upload mit Ctrl+C
 # Tastatursteuerung (benötigt: pip install pygame pyserial)
 python3.13 keyboard_control.py --port /dev/cu.usbserial-XXX   # python3 (3.15) hat kein pygame
 ```
+
+## Betrieb über das Tether (Pool)
+
+ESP32 per USB am Pi, Pi per LAN-Kabel (Adapter an der Box) am Laptop. Mac und Pi brauchen feste IPs im selben Netz.
+
+```bash
+# einmalig: Bridge auf den Pi kopieren und pyserial installieren
+scp Pi/joystick_pi.py <user>@<Pi-IP>:~/
+ssh <user>@<Pi-IP> "python3 -m pip install pyserial"
+
+# auf dem Pi starten (ESP32 meist /dev/ttyUSB0)
+ssh <user>@<Pi-IP> "python3 joystick_pi.py --port /dev/ttyUSB0"
+
+# am Laptop
+python3.13 keyboard_pi.py --host <Pi-IP>
+```
+Bricht die Verbindung ab oder kommt 0,3 s nichts vom Laptop, schickt der Pi STOP; der ESP32 stoppt zusätzlich nach 500 ms ohne Befehl.
+
