@@ -2,6 +2,7 @@
 #include <Wire.h>
 #include <Adafruit_PWMServoDriver.h>
 #include <MS5837.h>
+#include <Preferences.h>
 
 // Stage 5 = Stage 4 (Remote Control) + Sensorauslesung (MS5837, MPU6050).
 
@@ -18,13 +19,14 @@ struct ThrusterConfig {
 
 // S1-S6 对应 PCA9685 通道 8-13。
 // 中位来自实测，方向来自第三阶段验证。
-static const ThrusterConfig THRUSTERS[] = {
+// direction ist zur Laufzeit per DIR-Befehl aenderbar (im Flash gespeichert).
+static ThrusterConfig THRUSTERS[] = {
     {8, 1650, +1},  // T1 左前
-    {9, 1646, +1},  // T2 右前
+    {9, 1646, -1},  // T2 右前 (Pooltest 2026-10-24: umgedreht)
     {10, 1636, -1}, // T3 左后
-    {11, 1641, -1}, // T4 右后
+    {11, 1641, +1}, // T4 右后 (Pooltest 2026-10-24: umgedreht)
     {13, 1646, -1}, // T5 上层左 (S6, swapped)
-    {12, 1641, -1}, // T6 上层右 (S5, swapped)
+    {12, 1641, +1}, // T6 上层右 (S5, swapped; Pooltest 2026-10-24: umgedreht)
 };
 
 static const uint8_t THRUSTER_COUNT =
@@ -399,6 +401,60 @@ static void printStatus() {
   Serial.println();
 }
 
+// ---------------------------------------------------------------------------
+// Laufrichtung pro Thruster am Becken umdrehen, ohne neu zu flashen.
+//   DIRS        aktuelle Richtungen anzeigen
+//   DIR,n,v     Thruster n (1..6) auf v (+1 oder -1) setzen und speichern
+//   DIRRESET    gespeicherte Richtungen loeschen (nach Neustart gelten die
+//               Werte aus dem Code)
+// Gespeicherte Werte ueberschreiben beim Start die Werte aus dem Code.
+// ---------------------------------------------------------------------------
+static Preferences prefs;
+
+static void printDirections() {
+  Serial.print("DIRS");
+  for (uint8_t i = 0; i < THRUSTER_COUNT; i++) {
+    Serial.printf(" T%u=%+d", i + 1, THRUSTERS[i].direction);
+  }
+  Serial.println();
+}
+
+static void loadDirections() {
+  prefs.begin("rov", true);
+  bool any = false;
+  for (uint8_t i = 0; i < THRUSTER_COUNT; i++) {
+    char key[4];
+    snprintf(key, sizeof(key), "d%u", i);
+    if (prefs.isKey(key)) {
+      int8_t value = prefs.getChar(key, THRUSTERS[i].direction);
+      if (value == 1 || value == -1) {
+        THRUSTERS[i].direction = value;
+        any = true;
+      }
+    }
+  }
+  prefs.end();
+  Serial.print(any ? "Directions (saved values active): " : "Directions (from code): ");
+  printDirections();
+}
+
+static void setDirection(int index, int value) {
+  if (index < 1 || index > THRUSTER_COUNT || (value != 1 && value != -1)) {
+    Serial.println("ERR DIR: use DIR,1..6,+1 or DIR,1..6,-1");
+    return;
+  }
+  stopAll();
+  controlActive = false;
+  THRUSTERS[index - 1].direction = (int8_t)value;
+  char key[4];
+  snprintf(key, sizeof(key), "d%u", index - 1);
+  prefs.begin("rov", false);
+  prefs.putChar(key, (int8_t)value);
+  prefs.end();
+  Serial.printf("OK DIR T%d=%+d (saved)\n", index, value);
+  printDirections();
+}
+
 static void handleCommand(String command) {
   command.trim();
   if (command.length() == 0) {
@@ -418,6 +474,26 @@ static void handleCommand(String command) {
       calibrateGyro();
     }
     Serial.println("OK ZERO");
+    return;
+  }
+
+  if (command.equalsIgnoreCase("DIRS")) {
+    printDirections();
+    return;
+  }
+
+  if (command.equalsIgnoreCase("DIRRESET")) {
+    prefs.begin("rov", false);
+    prefs.clear();
+    prefs.end();
+    Serial.println("OK DIRRESET (restart to use code values)");
+    return;
+  }
+
+  int dirIndex;
+  int dirValue;
+  if (sscanf(command.c_str(), "DIR,%d,%d", &dirIndex, &dirValue) == 2) {
+    setDirection(dirIndex, dirValue);
     return;
   }
 
@@ -461,6 +537,7 @@ void setup() {
 
   // Sensoren initialisieren, waehrend die ESCs scharf schalten.
   // ROV dabei ruhig und an der Oberflaeche halten (Gyro- und Tiefen-Null).
+  loadDirections();
   initSensors();
   while (millis() - armStartMs < 2000) {
     delay(10);

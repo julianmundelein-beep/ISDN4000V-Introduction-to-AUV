@@ -77,11 +77,19 @@ Kopiert `Pi/joystick_pi.py` auf den Pi, richtet den Dienst `rov-bridge` ein (sta
    - Fenster zeigt „connected“ und die `SENS`-Werte. WASD/QE/RF fahren, Leertaste = Stopp, Z = Tiefe/Gyro nullen, ESC = beenden.
 5. Kabel ab oder Programm beendet → Pi schickt nach 0,3 s STOP, ESP32 stoppt zusätzlich nach 0,5 s selbst.
 
+### Laufrichtung am Becken korrigieren (ohne Box öffnen)
+Steuerprogramm beenden, dann z. B.:
+```bash
+python3.13 rov_cmd.py DIRS          # aktuelle Richtungen T1..T6
+python3.13 rov_cmd.py DIR,6,+1      # T6 umdrehen (+1 oder -1), wird im ESP32 gespeichert
+```
+Neue Firmware ohne Box öffnen: `bash flash_via_pi.sh` (baut `src/main.cpp`, flasht über den Pi mit `Pi/tools/esptool.py` 3.3.3, aktualisiert die Bridge).
+
 ### Wenn etwas nicht geht
 | Problem | Prüfen |
 |---|---|
 | `ping` ohne Antwort | Laptop wirklich 192.168.2.10? VPN aus? LAN-Lichter an? Pi-LED flackert (bootet)? 1 min warten. |
 | Fenster bleibt „NOT CONNECTED“ | Bridge-Status: `ssh pi@192.168.2.2 systemctl status rov-bridge` |
 | Bridge meldet „No serial ports“ | USB-Kabel ESP32 ↔ Pi prüfen; Dienst startet von selbst neu. |
-| Thruster reagieren falsch herum | `direction` in `4_`/`5_` umdrehen, neu flashen (ESP32 dafür per USB an den Laptop). |
+| Thruster reagieren falsch herum | `python3.13 rov_cmd.py DIR,<n>,<±1>` (siehe oben); dauerhaft im Code: `direction` in `5_` ändern, `bash flash_via_pi.sh`. |
 | Live-Ausgabe der Bridge sehen | `ssh pi@192.168.2.2 journalctl -u rov-bridge -f` |
