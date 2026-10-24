@@ -38,16 +38,16 @@ static const uint16_t MAX_OFFSET_US = 150;
 // Drehrichtung staerker (Thrust asymmetry), dadurch zieht das ROV bei
 // Vorwaertsfahrt schraeg zur Seite. Am Becken per GAIN,ueber,unter einstellbar
 // (z. B. GAIN,100,120), im Flash gespeichert.
-// Pooltest 2026-10-25: 120/100 bester Wert.
+// Pooltest 2026-10-25 (final): 120/120.
 static int16_t gainAbovePct = 120;  // Pulse ueber Neutral
-static int16_t gainBelowPct = 100;  // Pulse unter Neutral
+static int16_t gainBelowPct = 120;  // Pulse unter Neutral
 
 // Verstaerkung pro Thruster und PWM-Seite in Prozent, fuer einzelne Thruster,
 // die in einer Richtung schwaecher schieben. Am Becken per TGAIN,n,ueber,unter
 // (oder TGAIN,n,p fuer beide Seiten).
-// Pooltest 2026-10-25: T3 unter Neutral 150 % (rechts/rueckwaerts gerade).
+// Pooltest 2026-10-25 (final, alle Richtungen gerade): T3 unter Neutral 125 %.
 static int16_t thrusterGainAbovePct[6] = {100, 100, 100, 100, 100, 100};
-static int16_t thrusterGainBelowPct[6] = {100, 100, 150, 100, 100, 100};
+static int16_t thrusterGainBelowPct[6] = {100, 100, 125, 100, 100, 100};
 static const uint16_t MIN_PULSE_US = 1100;
 static const uint16_t MAX_PULSE_US = 1900;
 static const unsigned long COMMAND_TIMEOUT_MS = 500;

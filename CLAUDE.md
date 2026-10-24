@@ -33,6 +33,11 @@ Pool-Betrieb über Pi: `keyboard_pi.py --host <Pi-IP>` (Tastatur, zeigt SENS) �
 - `eth0` per **DHCP**, keine feste IP → direkt am Laptop ohne DHCP-Server bekommt der Pi keine IPv4. Lösung: macOS-Internetfreigabe (WLAN → USB-LAN-Adapter), dann vergibt der Mac 192.168.2.x.
 - `wlan0`: eduroam (Zugangsdaten auf der Karte, nicht übernehmen).
 
+## Abgleich (Pooltest 2026-10-25, final)
+- Richtungen: T1 +1, T2 −1, T3 +1, T4 +1, T5 +1, T6 −1 (T3 war der Grund für die Drehungen).
+- GAIN 120/120, TGAIN T3 100/125, sonst 100. Als Standard in `5_RemoteControlSensors.cpp` und im NVS des ESP32.
+- Diagnose-Regel: diagonal vorne-rechts nutzt nur T1+T4, diagonal vorne-links nur T2+T3.
+
 ## Offen
 - Wassertest (U/D, L/R).
 - Controller: Logitech F310, **Schalter hinten auf D** (X-Modus wird von macOS nicht erkannt; nach Umschalten neu einstecken). Gemessen 2026-10-24: Start=9, Back=8, linker Stick 0/1, rechter Stick 3/4, Steuerkreuz = Hat 0 → in `joystick_pc.py` eingetragen. Fahrtest mit Controller steht aus. Docstrings verweisen noch auf nicht existierende `scripts/`-Pfade.
