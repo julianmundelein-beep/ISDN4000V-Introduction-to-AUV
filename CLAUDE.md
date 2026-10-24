@@ -28,6 +28,11 @@ Pool-Betrieb über Pi: `keyboard_pi.py --host <Pi-IP>` (Tastatur, zeigt SENS) �
 - `neutralUs` ist in µs; µs = Ticks × 20000 / 4096. Umrechnung im Code rundet (`usToTicks`).
 - `direction`: positiv = vorwärts bzw. hoch. T5/T6 an Land widersprüchlich (Process 3 → +1, Stage 3 → −1); −1 ist eingetragen, **im Wasser prüfen**.
 
+## Raspberry Pi (laut SD-Karte, Raspberry Pi Imager / cloud-init, 2026-10-24)
+- Hostname `raspberrypi`, Benutzer `pi`, SSH an (Passwort-Login).
+- `eth0` per **DHCP**, keine feste IP → direkt am Laptop ohne DHCP-Server bekommt der Pi keine IPv4. Lösung: macOS-Internetfreigabe (WLAN → USB-LAN-Adapter), dann vergibt der Mac 192.168.2.x.
+- `wlan0`: eduroam (Zugangsdaten auf der Karte, nicht übernehmen).
+
 ## Offen
 - Wassertest (U/D, L/R).
 - Joystick über Pi: `joystick_pc.py` GUI-Text sagt Start=btn 9/Back=btn 8, Code nutzt `BUTTON_START = 6`, `BUTTON_BACK = 4` → mit echtem Gamepad prüfen. Docstrings verweisen auf nicht existierende `scripts/`-Pfade und `joystick_control.py`.
