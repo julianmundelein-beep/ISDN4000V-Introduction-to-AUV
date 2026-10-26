@@ -209,6 +209,7 @@ class PiLink:
         self.tcp_port = tcp_port
         self.sock: Optional[socket.socket] = None
         self._next_try = 0.0
+        self._rx = b""
 
     def connected(self) -> bool:
         return self.sock is not None
@@ -221,6 +222,33 @@ class PiLink:
         except OSError:
             pass
         self.sock = None
+        self._rx = b""
+
+    def read_lines(self) -> List[str]:
+        """Return complete lines the Pi forwarded from the ESP32 (e.g. SENS)."""
+        if self.sock is None:
+            return []
+        try:
+            while True:
+                chunk = self.sock.recv(4096)
+                if not chunk:
+                    print("Pi closed the connection.")
+                    self.close()
+                    return []
+                self._rx += chunk
+        except (BlockingIOError, InterruptedError):
+            pass
+        except OSError as error:
+            print(f"Pi link lost: {error}")
+            self.close()
+            return []
+        lines = []
+        while b"\n" in self._rx:
+            raw, self._rx = self._rx.split(b"\n", 1)
+            line = raw.decode("utf-8", errors="replace").strip()
+            if line:
+                lines.append(line)
+        return lines
 
     def _try_connect(self) -> None:
         now = time.monotonic()
@@ -261,6 +289,7 @@ def draw_window(
     armed: bool,
     link: PiLink,
     axes: dict,
+    last_sens: str = "",
 ) -> None:
     """Show stick mapping and whether the Pi is connected."""
     screen.fill((22, 28, 36))
@@ -281,7 +310,7 @@ def draw_window(
         (f"surge=axis{axes['surge']}  sway=axis{axes['sway']}  "
          f"yaw=axis{axes['yaw']}  heave=axis{axes['heave']}", (190, 200, 210)),
         ("Start (btn 9): arm    Back (btn 8) / SPACE: disarm", (255, 180, 100)),
-        ("ESC: quit. Motors stay stopped until Start after reconnect.", (235, 235, 235)),
+        ("ESC: quit.  Z: zero depth + gyro (ROV still, at surface)", (235, 235, 235)),
     ]
 
     y = 22
@@ -289,6 +318,13 @@ def draw_window(
         surface = font.render(text, True, color)
         screen.blit(surface, (28, y))
         y += 42
+
+    # Sensorwerte (Midterm "Sensor readout"), an "|" umgebrochen.
+    small = pygame.font.Font(None, 26)
+    sy = 292
+    for part in (last_sens or "SENS (no data yet)").split("|"):
+        screen.blit(small.render(part.strip(), True, (190, 200, 210)), (28, sy))
+        sy += 30
 
     payload = control_payload(armed, control).strip()
     if not link.connected():
@@ -314,13 +350,17 @@ def run(host: str, tcp_port: int) -> None:
     print("DISARMED. Press Start (btn 9) to arm; Back (btn 8) to stop.")
     armed = False
     running = True
+    last_sens = ""
     try:
         while running:
+            zero_requested = False
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
                     running = False
                 elif event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
                     running = False
+                elif event.type == pygame.KEYDOWN and event.key == pygame.K_z:
+                    zero_requested = True
                 elif event.type == pygame.JOYDEVICEREMOVED:
                     print("Joystick disconnected.")
                     running = False
@@ -344,10 +384,18 @@ def run(host: str, tcp_port: int) -> None:
 
             payload = control_payload(armed, control)
             if link.connected():
+                if zero_requested:
+                    link.send_line("ZERO\n")
                 link.send_line(payload)
 
+            for line in link.read_lines():
+                if line.startswith("SENS"):
+                    last_sens = line
+                else:
+                    print(f"ESP32: {line}")
+
             draw_window(
-                screen, font, joystick, control, armed, link, AXIS_MAP
+                screen, font, joystick, control, armed, link, AXIS_MAP, last_sens
             )
             clock.tick(SEND_RATE_HZ)
     finally:
