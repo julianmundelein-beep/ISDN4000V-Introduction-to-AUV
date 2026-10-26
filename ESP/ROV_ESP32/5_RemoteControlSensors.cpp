@@ -228,22 +228,29 @@ static void initDepth() {
     return;
   }
 
-  // Modell aus den Versionsbits im PROM-Wort 0 bestimmen
-  // (0x00/0x15 = 02BA, 0x1A = 30BA). Die Library nimmt sonst immer 30BA an.
-  uint16_t prom0 = 0;
-  Wire.beginTransmission(0x76);
-  Wire.write(0xA0);
-  Wire.endTransmission();
-  if (Wire.requestFrom((uint8_t)0x76, (uint8_t)2) == 2) {
-    prom0 = (Wire.read() << 8) | Wire.read();
-  }
-  uint8_t version = (prom0 >> 5) & 0x7F;
-  bool is02BA = (version == 0x00 || version == 0x15);
-  depthSensor.setModel(is02BA ? MS5837::MS5837_02BA : MS5837::MS5837_30BA);
+  // Modell am plausiblen Druck erkennen: Ein 30BA, der als 02BA gerechnet
+  // wird, liefert ca. 1/20 des echten Drucks (Pooltest 2026-10-26: 50 mbar
+  // statt 1013 mbar). Kurs-Unterlagen: MS5837-30BA. Beim Start ist das ROV
+  // an Luft oder knapp unter Wasser, also 300..1300 mbar.
   depthSensor.setFluidDensity(FLUID_DENSITY);
+  const char *modelName = "30BA (30 bar)";
+  depthSensor.setModel(MS5837::MS5837_30BA);
+  depthSensor.read();
+  float p30 = depthSensor.pressure();
+  if (p30 < 300.0f || p30 > 1300.0f) {
+    depthSensor.setModel(MS5837::MS5837_02BA);
+    depthSensor.read();
+    float p02 = depthSensor.pressure();
+    if (p02 >= 300.0f && p02 <= 1300.0f) {
+      modelName = "02BA (2 bar)";
+    } else {
+      depthSensor.setModel(MS5837::MS5837_30BA);
+      Serial.printf("Depth WARNING: implausible pressure (30BA %.1f / 02BA %.1f mbar)\n",
+                    p30, p02);
+    }
+  }
   depthOk = true;
-  Serial.printf("Depth: MS5837 ok, version=0x%02X -> %s\n", version,
-                is02BA ? "02BA (2 bar)" : "30BA (30 bar)");
+  Serial.printf("Depth: MS5837 ok -> %s\n", modelName);
 }
 
 // Aktuellen Druck als Tiefe 0 nehmen (ROV an der Oberflaeche halten).
