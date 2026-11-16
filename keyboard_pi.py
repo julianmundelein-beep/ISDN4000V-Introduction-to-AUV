@@ -9,6 +9,9 @@ port it connects to Pi/joystick_pi.py on the Raspberry Pi:
 Lines coming back from the ESP32 (READY, SENS ..., errors) are forwarded by
 the Pi and shown in the window and the terminal.
 
+Mit Firmware Stage 6: H = Tiefe halten an/aus, J = Kurs halten an/aus
+(SPACE = STOP schaltet beides ab).
+
 Usage:
     python3.13 keyboard_pi.py --host <Pi-IP>
 """
@@ -26,13 +29,15 @@ except ModuleNotFoundError:
         "  python3 -m pip install pygame"
     )
 
+from rov_telemetry import parse_sens
+
 
 CONTROL_VALUE = 1000
 SEND_RATE_HZ = 20
 TCP_PORT = 5005
 CONNECT_TIMEOUT_S = 2.0
 RECONNECT_PAUSE_S = 1.0
-WINDOW_SIZE = (900, 520)
+WINDOW_SIZE = (900, 620)
 
 
 def axis(positive: bool, negative: bool) -> int:
@@ -156,6 +161,7 @@ def draw_window(
         ("Q / E : yaw left / yaw right", (235, 235, 235)),
         ("R / F : up / down", (235, 235, 235)),
         ("Z : zero depth + gyro   SPACE : emergency stop   ESC : quit", (255, 180, 100)),
+        ("H : Tiefe halten   J : Kurs halten   (Firmware Stage 6)", (235, 235, 235)),
     ]
 
     y = 22
@@ -197,6 +203,7 @@ def run(host: str, tcp_port: int) -> None:
     try:
         while running:
             zero_requested = False
+            hold_keys = []
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
                     running = False
@@ -204,6 +211,8 @@ def run(host: str, tcp_port: int) -> None:
                     running = False
                 elif event.type == pygame.KEYDOWN and event.key == pygame.K_z:
                     zero_requested = True
+                elif event.type == pygame.KEYDOWN and event.key in (pygame.K_h, pygame.K_j):
+                    hold_keys.append("D" if event.key == pygame.K_h else "Y")
 
             link.ensure_connected()
 
@@ -216,6 +225,13 @@ def run(host: str, tcp_port: int) -> None:
                 link.send_line("STOP\n")
             else:
                 link.send_line(f"C,{surge},{sway},{yaw},{heave}\n")
+            sens = parse_sens(last_sens) if last_sens else None
+            for axis_name in hold_keys:
+                if sens is None or not sens.stage6:
+                    print("Halten braucht Firmware Stage 6 (bash flash_via_pi.sh --stage 6)")
+                    continue
+                active = sens.hold_depth if axis_name == "D" else sens.hold_yaw
+                link.send_line(f"HOLD,{axis_name},{0 if active is not None else 1}\n")
 
             for line in link.read_lines():
                 if line.startswith("SENS"):

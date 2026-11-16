@@ -14,19 +14,19 @@ Pool-Betrieb über Pi: `keyboard_pi.py --host <Pi-IP>` (Tastatur, zeigt SENS) �
 - Serial Monitor startet der User selbst (`pio device monitor`, 115200, send_on_enter). **Upload schlägt fehl („port is busy“), solange der Monitor läuft** → User vorher Ctrl+C drücken lassen.
 - Build- und Lib-Ordner liegen außerhalb der iCloud (`~/.pio-build/ROV_ESP32`, siehe `platformio.ini`), sonst dauern Builds Minuten.
 
-## Kalibrierung (2026-10-05/10, gilt für Stage 2–4)
+## Kalibrierung (Neutralwerte 2026-10-05/10; Richtungen final aus Pooltest 2026-10-25, siehe Abgleich)
 | Thruster | Position | Kanal | Neutral (µs / Ticks) | direction |
 |---|---|---:|---:|---:|
 | T1 | vorne links | 8 (S1) | 1650 / 338 | +1 |
-| T2 | vorne rechts | 9 (S2) | 1646 / 337 | +1 |
-| T3 | hinten links | 10 (S3) | 1636 / 335 | −1 |
-| T4 | hinten rechts | 11 (S4) | 1641 / 336 | −1 |
-| T5 | oben links | **13 (S6)** | 1646 / 337 | −1 |
+| T2 | vorne rechts | 9 (S2) | 1646 / 337 | −1 |
+| T3 | hinten links | 10 (S3) | 1636 / 335 | +1 |
+| T4 | hinten rechts | 11 (S4) | 1641 / 336 | +1 |
+| T5 | oben links | **13 (S6)** | 1646 / 337 | +1 |
 | T6 | oben rechts | **12 (S5)** | 1641 / 336 | −1 |
 
 - T5/T6 sind vertauscht montiert, deshalb Kanäle getauscht. Neutralwert gehört zum ESC am Kanal, nicht zur T-Nummer.
 - `neutralUs` ist in µs; µs = Ticks × 20000 / 4096. Umrechnung im Code rundet (`usToTicks`).
-- `direction`: positiv = vorwärts bzw. hoch. T5/T6 an Land widersprüchlich (Process 3 → +1, Stage 3 → −1); −1 ist eingetragen, **im Wasser prüfen**.
+- `direction`: positiv = vorwärts bzw. hoch. Im Wasser bestätigt (Pooltests 24./25.10.2026).
 
 ## Raspberry Pi (laut SD-Karte, Raspberry Pi Imager / cloud-init, 2026-10-24)
 - Hostname `raspberrypi`, Benutzer `pi`, SSH an (Passwort-Login).
@@ -38,8 +38,16 @@ Pool-Betrieb über Pi: `keyboard_pi.py --host <Pi-IP>` (Tastatur, zeigt SENS) �
 - GAIN 120/120, TGAIN T3 100/125, sonst 100. Als Standard in `5_RemoteControlSensors.cpp` und im NVS des ESP32.
 - Diagnose-Regel: diagonal vorne-rechts nutzt nur T1+T4, diagonal vorne-links nur T2+T3.
 
+## Stage 6 und Final Demo (2026-11-16, am PC getestet, am ROV noch nicht)
+- `6_Autonomy.cpp` + `include/rov_control.h`: Tiefe/Kurs halten (Befehle `HOLD`, `PID`, `EXPO`, `DBC`, `YAWCAL`, `YSIGN`, `RATE`, `VERSION`, `I2CSTART/STOP`). Kalibrierblock wörtlich aus Stage 5; `test_host/run_tests.sh` vergleicht die PWM-Ticks beider Stufen. Bauen: `pio run -e stage6`; flashen: `bash flash_via_pi.sh --stage 6`. `src/main.cpp` bleibt Stage 5.
+- Werte, die am Becken geändert werden, in **beiden** Stage-Dateien und in `predive_check.py` (`EXPECTED_*`) nachziehen.
+- Bridge (`Pi/joystick_pi.py`): lässt die Stage-6-Befehle mit Wertebereichsprüfung durch, gibt nur ganze Zeilen weiter (vorher konnten halbe SENS-Zeilen ankommen). Wird von `flash_via_pi.sh` und `setup_pi.sh` auf den Pi kopiert.
+- Laptop: `joystick_pc.py` (H/LB Tiefe, J/RB Kurs, T Task-1-Automatik, N Reihenfolge neu), `rov_telemetry.py`, `rov_autonomy.py`, `predive_check.py`; Tests in `tests/`. Ablauf am Becken: README, Abschnitt „Final Demo“.
+- Kamera/Erkennung liegt in `../YOLO-Lab` (kein Git-Repo): `camera_stream.py` (Endpunkte `/detections`, `/sequence`, `/health`, `/mode`), `vision/aruco_detect.py`, `vision/aruco_sequence.py`, Tests `tests/sim_task1.py`, `tests/test_camera_stream.py`.
+- Offene Fragen an die TAs: Hat der angezeigte Tag einen weißen Rand? Welches ArUco-Wörterbuch? Zählt Rechnen auf dem Laptop als autonom, solange niemand die Steuerung berührt?
+
 ## Offen
-- Wassertest (U/D, L/R).
+- Stage 6 am ROV: YAWCAL, Halte-Regler einstellen, Task-1-Automatik einstellen.
 - Controller: Logitech F310, **Schalter hinten auf D** (X-Modus wird von macOS nicht erkannt; nach Umschalten neu einstecken). Gemessen 2026-10-24: Start=9, Back=8, linker Stick 0/1, rechter Stick 3/4, Steuerkreuz = Hat 0 → in `joystick_pc.py` eingetragen. Fahrtest mit Controller steht aus. Docstrings verweisen noch auf nicht existierende `scripts/`-Pfade.
 
 ## Umgebung

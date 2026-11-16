@@ -12,6 +12,7 @@ sending for TCP_TIMEOUT_S, it writes STOP so the thrusters go neutral.
 """
 
 import argparse
+import re
 import select
 import socket
 import time
@@ -33,7 +34,34 @@ TCP_TIMEOUT_S = 0.30
 SELECT_TIMEOUT_S = 0.05
 BOOT_WAIT_S = 2.5
 
-ALLOWED_BARE = {"STOP", "STATUS", "ZERO", "SCAN", "DIRS", "DIRRESET", "GAIN", "TGAIN", "0"}
+ALLOWED_BARE = {
+    "STOP", "STATUS", "ZERO", "SCAN", "DIRS", "DIRRESET", "GAIN", "TGAIN", "0",
+    # Stage 6 (Tiefe/Kurs halten, Kurs-Rohdatenstrom); Stage 5 antwortet darauf mit ERR.
+    "VERSION", "HOLD", "PID", "YAWCAL", "I2CSTART", "I2CSTOP", "I2CSCAN",
+}
+
+_NUM = r"[+-]?\d+(?:\.\d+)?"
+# Stage-6-Befehle mit Werten: (Muster, Pruefung der Zahlen). Die Firmware prueft
+# die Grenzen ebenfalls; hier wird nur Unsinn gar nicht erst weitergegeben.
+STAGE6_PATTERNS = [
+    (re.compile(r"^HOLD,0$"), lambda v: True),
+    (re.compile(r"^HOLD,[DY],[01]$"), lambda v: True),
+    (re.compile(rf"^HOLD,D,1,({_NUM})$"), lambda v: 0.0 <= v[0] <= 3.0),
+    (re.compile(rf"^HOLD,Y,1,({_NUM})$"), lambda v: -360.0 <= v[0] <= 360.0),
+    (re.compile(rf"^PID,[DY],({_NUM}),({_NUM}),({_NUM})$"), lambda v: all(0.0 <= x <= 20000.0 for x in v)),
+    (re.compile(rf"^EXPO,[DY],({_NUM})$"), lambda v: 1.0 <= v[0] <= 2.5),
+    (re.compile(rf"^DBC,[DY],({_NUM})$"), lambda v: 0.0 <= v[0] <= 200.0),
+    (re.compile(r"^YSIGN,([+-]?1)$"), lambda v: True),
+    (re.compile(r"^RATE,(\d{1,2})$"), lambda v: 1 <= v[0] <= 50),
+]
+
+
+def valid_stage6(command: str) -> bool:
+    for pattern, check in STAGE6_PATTERNS:
+        match = pattern.match(command)
+        if match:
+            return check([float(g) for g in match.groups()])
+    return False
 
 
 def available_ports() -> List[str]:
@@ -89,6 +117,8 @@ def valid_command(line: str) -> bool:
         return False
     if command.upper() in ALLOWED_BARE or command == "0":
         return True
+    if valid_stage6(command.upper().replace(" ", "")):
+        return True
     if command.upper().startswith("TGAIN,"):
         parts = command.split(",")
         return (
@@ -132,28 +162,45 @@ def send_stop(port: serial.Serial) -> None:
         print(f"Serial write failed: {error}")
 
 
+_serial_rx = bytearray()
+
+
 def read_serial_messages(
     port: serial.Serial, client: Optional[socket.socket] = None
 ) -> None:
-    """Print status lines from the ESP32 and forward them to the PC client."""
+    """Print status lines from the ESP32 and forward them to the PC client.
+
+    Liest alle wartenden Bytes und gibt nur vollstaendige Zeilen weiter. (Ein
+    readline() ohne Timeout lieferte halbe Zeilen, sobald die ESP32-Zeile noch
+    nicht ganz angekommen war.) Messwert-Zeilen (SENS, I2C-Rohdaten) kommen
+    nicht ins Journal.
+    """
     try:
         waiting = port.in_waiting
-    except serial.SerialException:
-        return
-    while waiting:
-        line = port.readline().decode("utf-8", errors="replace").strip()
-        if line and line != "OK STOP":
-            if not line.startswith("SENS"):
-                print(f"ESP32: {line}")
-            if client is not None:
-                try:
-                    client.sendall((line + "\n").encode("utf-8"))
-                except OSError:
-                    pass
-        try:
-            waiting = port.in_waiting
-        except serial.SerialException:
+        if not waiting:
             return
+        _serial_rx.extend(port.read(waiting))
+    except (serial.SerialException, OSError):
+        return
+    if len(_serial_rx) > 65536:          # ESP32 sendet Muell ohne Zeilenende
+        del _serial_rx[:-1024]
+    out = []
+    while True:
+        end = _serial_rx.find(b"\n")
+        if end < 0:
+            break
+        line = bytes(_serial_rx[:end]).decode("utf-8", errors="replace").strip()
+        del _serial_rx[:end + 1]
+        if not line or line == "OK STOP":
+            continue
+        if not (line.startswith("SENS") or (line.startswith("I2C,") and not line.startswith("I2C,init"))):
+            print(f"ESP32: {line}")
+        out.append(line)
+    if client is not None and out:
+        try:
+            client.sendall(("\n".join(out) + "\n").encode("utf-8"))
+        except OSError:
+            pass
 
 
 def close_client(client: Optional[socket.socket]) -> None:
@@ -194,7 +241,7 @@ def handle_client_data(
         if not valid_command(line):
             print(f"Ignored: {line.strip()!r}")
             continue
-        command = line.strip().upper() if line.strip().upper() in ALLOWED_BARE else line.strip()
+        command = line.strip().upper().replace(" ", "")
         if command == "0":
             command = "STOP"
         try:
