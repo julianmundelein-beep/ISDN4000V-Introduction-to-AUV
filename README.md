@@ -133,8 +133,10 @@ Steuerprogramm dabei beenden (die Bridge nimmt nur eine Verbindung an).
 ### Task 1 (Dynamic Inspection)
 1. Kamera-Server läuft (`bash live_view.sh --vision` im Ordner `YOLO-Lab` oder als Dienst, siehe `YOLO-Lab/setup_vision_service.sh`).
 2. Im Steuerfenster steht unten die Reihenfolge der 10 Tags; gelb = sicher, `__` = noch nicht gelesen. **N** beginnt neu.
-3. Von Hand: vor das Display fahren, Tiefe und Kurs halten, zwei bis drei Zyklen (je 11 s) warten.
-4. Automatik: ROV so hinstellen, dass das Display im Bild ist, **T** drücken, Hände weg. Das ROV hält Tiefe und Kurs, schiebt sich mittig vor den Tag und meldet `FERTIG`, sobald alle 10 Tags sicher sind. Findet es den Tag 6 s lang nicht, dreht es suchend bis ±60°. Jede Stickbewegung, Back oder T bricht ab.
+3. Von Hand: vor das Display fahren, Tiefe und Kurs halten, zwei Zyklen (je 22 s: 2 s weiß, dann 10 Tags zu je 2 s) warten.
+4. Automatik: in T1 so hinstellen, dass das Display im Bild ist, der Jury „Task 1 autonom“ ansagen, **T** drücken, Hände weg von Controller und Laptop, bis die Jury die Wertung bestätigt. Das ROV hält Tiefe und Kurs, schiebt sich mittig vor den Tag und meldet `FERTIG`, sobald alle 10 Tags sicher sind (frühestens nach zwei Zyklen, also ca. 45 s). Die Reihenfolge vom Bildschirm ablesen und ansagen. Findet es den Tag 6 s lang nicht, dreht es suchend bis ±60°. Jede Stickbewegung, Back oder T bricht ab.
+
+Regeln des finalen Project Plan (Dezember 2026): Wörterbuch `DICT_4X4_50`, jeder Tag 2 s, weißer Bildschirm 2 s. Der Kamera-Server ist darauf voreingestellt (`--aruco-dict 4X4_50 --slot-s 2.0`); mit dem festen Wörterbuch sind IDs ab 50 ausgeschlossen und ein falsch gelesenes Bit wird korrigiert.
 
 Die Zahlen der Automatik (`Task1Config` in `rov_autonomy.py`: kleinster/größter Fahrbefehl, Sollgröße des Tags im Bild) sind Startwerte aus einer groben Bewegungssimulation und müssen am Becken eingestellt werden.
 

@@ -1,11 +1,18 @@
 #!/usr/bin/env python3
 """Pre-Dive-Check nach dem Project Plan (Final Demo), vom Laptop aus.
 
-Die Checkliste der Jury:
-  1. Leak test: -30 kPa fuer 1 Minute                      -> von Hand, wird abgefragt
-  2. Buoyancy: 20 s schweben ohne Eingriff                 -> --hover misst die Tiefe 20 s lang
-  3. Alle Motoren laufen, Bewegung ohne Nebenbewegung      -> --motors gibt jede Achse kurz an
-  4. Sensoren (Tiefe, IMU) und Kamerabild sehen normal aus -> wird automatisch geprueft
+Die Checkliste der Jury (finaler Project Plan, Dezember 2026):
+  1. Leak check: -30 kPa fuer 1 Minute                     -> von Hand, wird abgefragt
+  2. Electrical safety: keine blanken Leiter (Pi-Gehaeuse,
+     ESP-Pins), Bauteile befestigt, Steckverbindungen richtig -> von Hand, wird abgefragt
+  3. Buoyancy: 20 s nach dem Loslassen nichts ueber Wasser
+     (ausser Tether), kein Bodenkontakt, alle Bauteile dran,
+     keine Nutzlast, Tether wird nicht bewegt              -> --hover misst die Tiefe 20 s lang
+
+Motoren, Sensoren und Kamera stehen nicht mehr auf der Liste der Jury, werden
+hier aber weiter geprueft - ohne sie gibt es im Lauf keine Punkte:
+  4. Alle Motoren laufen, Bewegung ohne Nebenbewegung      -> --motors gibt jede Achse kurz an
+  5. Sensoren (Tiefe, IMU) und Kamerabild sehen normal aus -> wird automatisch geprueft
 
 Zusaetzlich: Verbindung, Firmware-Stufe und ob die am Becken eingestellten
 Werte (Richtungen, GAIN, TGAIN) noch im ESP32 stehen.
@@ -204,7 +211,8 @@ def check_camera(host: str, port: int, rep: Report) -> None:
 
 
 def hover_test(link: RovLink, rep: Report, seconds: float = 20.0) -> None:
-    input("\nSchwebe-Test: ROV loslassen, Thruster aus. Enter startet die 20-s-Messung ... ")
+    input("\nSchwebe-Test (ohne Ball, Tether locker liegen lassen): ROV knapp unter der Oberflaeche\n"
+          "loslassen, Thruster aus. Enter startet die 20-s-Messung ... ")
     link.send("STOP")
     samples = [s for s in collect_sens(link, seconds) if s.depth is not None]
     if len(samples) < 10:
@@ -213,8 +221,11 @@ def hover_test(link: RovLink, rep: Report, seconds: float = 20.0) -> None:
     start, end = samples[0].depth, samples[-1].depth
     span = max(s.depth for s in samples) - min(s.depth for s in samples)
     text = f"Schweben {seconds:.0f} s: Tiefe {start:.2f} -> {end:.2f} m (Bereich {span * 100:.0f} cm)"
-    if abs(end - start) <= 0.15:
-        rep.ok(text)
+    shallow = min(s.depth for s in samples)
+    if shallow < 0.03:
+        rep.warn(text + " - kommt der Oberflaeche zu nah (nichts darf auftauchen)")
+    elif abs(end - start) <= 0.15:
+        rep.ok(text + " - zusaetzlich hinsehen: kein Bodenkontakt, nichts ueber Wasser")
     else:
         direction = "sinkt (Auftrieb fehlt)" if end > start else "steigt (zu viel Auftrieb)"
         rep.warn(text + f" - ROV {direction}")
@@ -283,8 +294,10 @@ def main() -> int:
 
         if not args.no_questions:
             print("5. Von Hand")
-            for question in ("Leak test: -30 kPa 1 Minute gehalten?",
-                             "Tether-Zugentlastung fest, Akku voll (ueber 12 V)?"):
+            for question in ("Leak check: -30 kPa 1 Minute gehalten?",
+                             "Keine blanken Leiter (Pi-Gehaeuse, ESP-Pins, Loetstellen isoliert)?",
+                             "Alle Bauteile in der Box befestigt, Stecker richtig und fest?",
+                             "Tether-Zugentlastung fest, nichts kann sich verfangen, Akku voll (ueber 12 V)?"):
                 answer = input(f"  {question} [j/n] ").strip().lower()
                 rep.ok(question) if answer.startswith("j") else rep.fail(question + " - NEIN")
     finally:

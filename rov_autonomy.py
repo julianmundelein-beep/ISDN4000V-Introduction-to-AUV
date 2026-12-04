@@ -111,11 +111,11 @@ class Task1Config:
     depth_min_m: float = 0.10
     depth_max_m: float = 2.50
     stale_s: float = 0.45           # aelter als das: Bild gilt als veraltet
-    lost_s: float = 6.0             # so lange ohne Tag: Suchen (das weisse Bild dauert nur 1 s)
+    lost_s: float = 6.0             # so lange ohne Tag: Suchen (das weisse Bild dauert nur 2 s)
     search_step_deg: float = 20.0   # Kursschritt beim Suchen
     search_range_deg: float = 60.0  # hoechstens so weit vom Startkurs wegdrehen
     search_period_s: float = 2.5
-    min_cycles: float = 2.0         # mindestens so viele Zyklen mitlesen
+    min_cycles: float = 2.0         # mindestens so viele Zyklen mitlesen (ein Zyklus = 22 s)
     timeout_s: float = 240.0        # danach aufhoeren (Ergebnis bleibt stehen)
 
 

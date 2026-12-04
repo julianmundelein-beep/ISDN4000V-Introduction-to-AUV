@@ -44,7 +44,8 @@ Pool-Betrieb über Pi: `keyboard_pi.py --host <Pi-IP>` (Tastatur, zeigt SENS) �
 - Bridge (`Pi/joystick_pi.py`): lässt die Stage-6-Befehle mit Wertebereichsprüfung durch, gibt nur ganze Zeilen weiter (vorher konnten halbe SENS-Zeilen ankommen). Wird von `flash_via_pi.sh` und `setup_pi.sh` auf den Pi kopiert.
 - Laptop: `joystick_pc.py` (H/LB Tiefe, J/RB Kurs, T Task-1-Automatik, N Reihenfolge neu), `rov_telemetry.py`, `rov_autonomy.py`, `predive_check.py`; Tests in `tests/`. Ablauf am Becken: README, Abschnitt „Final Demo“.
 - Kamera/Erkennung liegt in `../YOLO-Lab` (kein Git-Repo): `camera_stream.py` (Endpunkte `/detections`, `/sequence`, `/health`, `/mode`), `vision/aruco_detect.py`, `vision/aruco_sequence.py`, Tests `tests/sim_task1.py`, `tests/test_camera_stream.py`.
-- Offene Fragen an die TAs: Hat der angezeigte Tag einen weißen Rand? Welches ArUco-Wörterbuch? Zählt Rechnen auf dem Laptop als autonom, solange niemand die Steuerung berührt?
+- Finaler Project Plan (2026-12): Task 1 = `DICT_4X4_50`, 2 s je Tag, 2 s weiß (Zyklus 22 s); Kamera-Server und Decoder sind darauf voreingestellt (`--aruco-dict 4X4_50 --slot-s 2.0`). Session 15 min, Aufgaben in beliebiger Reihenfolge, Pre-Dive: Leak, Electrical Safety, Buoyancy (20 s, ohne Nutzlast, kein Bodenkontakt).
+- Offene Fragen an die TAs: Hat der angezeigte Tag einen weißen Rand? Zählt Rechnen auf dem Laptop als autonom, solange niemand die Steuerung berührt? Wird der Task-1-Bonus anteilig je Tag vergeben? Darf das ROV in der TSA von Hand ausgerichtet werden?
 
 ## Offen
 - Stage 6 am ROV: YAWCAL, Halte-Regler einstellen, Task-1-Automatik einstellen.
