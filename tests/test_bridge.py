@@ -18,12 +18,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "Pi"))
 import joystick_pi as bridge   # noqa: E402
 
 GOOD = ["C,0,0,0,0", "C,-1000,1000,5,-7", "STOP", "0", "status", "ZERO", "DIRS", "GAIN", "GAIN,120,120",
-        "TGAIN,3,100,125", "DIR,6,-1", "VERSION", "HOLD", "HOLD,0", "HOLD,D,1", "HOLD,D,0", "hold,d,1,0.80",
+        "TGAIN,3,100,125", "DIR,6,-1", "SERVO,7,1500", "servo,8,0", "SERVO,7,2500", "VERSION", "HOLD", "HOLD,0", "HOLD,D,1", "HOLD,D,0", "hold,d,1,0.80",
         "HOLD,Y,1", "HOLD,Y,1,-90", "HOLD,Y,0", "PID", "PID,D,2600,400,3000", "PID,Y,26,5,18.5",
         "EXPO,D,1.5", "DBC,Y,40", "YAWCAL", "YSIGN,-1", "YSIGN,+1", "RATE,25", "I2CSTART", "I2CSTOP", "I2CSCAN"]
 BAD = ["", "C,0,0,0", "C,2000,0,0,0", "C,a,0,0,0", "HOLD,D,1,9", "HOLD,X,1", "HOLD,D,2", "PID,D,-1,0,0",
        "PID,D,1,2", "PID,Z,1,2,3", "EXPO,D,5", "DBC,Y,500", "YSIGN,2", "RATE,0", "RATE,500", "GAIN,10,10",
-       "TGAIN,9,100,100", "DIR,7,1", "reboot", "HOLD,D,1,0.5;rm", "PID,D,1e9,0,0", "I2CSTART,1"]
+       "TGAIN,9,100,100", "DIR,7,1", "SERVO,6,1500", "SERVO,0,1500", "SERVO,7,3000", "SERVO,7,-5", "reboot", "HOLD,D,1,0.5;rm", "PID,D,1e9,0,0", "I2CSTART,1"]
 
 
 def main() -> int:

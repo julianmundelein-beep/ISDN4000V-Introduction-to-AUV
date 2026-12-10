@@ -21,10 +21,13 @@ struct ThrusterConfig {
 // 中位来自实测，方向来自第三阶段验证。
 // direction ist zur Laufzeit per DIR-Befehl aenderbar (im Flash gespeichert).
 static ThrusterConfig THRUSTERS[] = {
-    {8, 1650, +1},  // T1 左前
-    {9, 1646, -1},  // T2 右前 (Pooltest 2026-10-24: umgedreht)
-    {10, 1636, +1}, // T3 左后 (Pooltest 2026-10-25: umgedreht, vorher drehte das ROV)
-    {11, 1641, +1}, // T4 右后 (Pooltest 2026-10-24: umgedreht)
+    // Pooltest 2026-12-09 nach der Neuverkabelung: seitwaerts und drehen waren
+    // gespiegelt, vorwaerts stimmte -> links/rechts liegen jetzt auf getauschten
+    // Kanaelen. Neutralwert und Richtung gehoeren zum ESC am Kanal und wandern mit.
+    {9, 1646, -1},  // T1 左前 (S2)
+    {8, 1650, +1},  // T2 右前 (S1)
+    {11, 1641, +1}, // T3 左后 (S4)
+    {10, 1636, +1}, // T4 右后 (S3)
     {13, 1646, +1}, // T5 上层左 (S6, swapped; Pooltest 2026-10-24: auf/ab vertauscht)
     {12, 1641, -1}, // T6 上层右 (S5, swapped; Pooltest 2026-10-24: auf/ab vertauscht)
 };
@@ -47,7 +50,9 @@ static int16_t gainBelowPct = 120;  // Pulse unter Neutral
 // (oder TGAIN,n,p fuer beide Seiten).
 // Pooltest 2026-10-25 (final, alle Richtungen gerade): T3 unter Neutral 125 %.
 static int16_t thrusterGainAbovePct[6] = {100, 100, 100, 100, 100, 100};
-static int16_t thrusterGainBelowPct[6] = {100, 100, 125, 100, 100, 100};
+// Pooltest 2026-12-09: nach dem Tausch links/rechts gilt der alte Ausgleich (T3 unter Neutral 125 %)
+// nicht mehr; alle 100 %. Kurs halten gleicht den Rest aus. Feinabgleich bei Bedarf per TGAIN.
+static int16_t thrusterGainBelowPct[6] = {100, 100, 100, 100, 100, 100};
 static const uint16_t MIN_PULSE_US = 1100;
 static const uint16_t MAX_PULSE_US = 1900;
 static const unsigned long COMMAND_TIMEOUT_MS = 500;
@@ -612,6 +617,31 @@ static void handleCommand(String command) {
   int dirValue;
   if (sscanf(command.c_str(), "DIR,%d,%d", &dirIndex, &dirValue) == 2) {
     setDirection(dirIndex, dirValue);
+    return;
+  }
+
+  // Servo (Greifer) an den freien Ausgaengen S7 oder S8 des Boards. S1-S8 liegen
+  // auf den PCA9685-Kanaelen 8-15 (Kurs-Code 0_PCA9685OutputCheck.cpp), S1-S6
+  // sind die Thruster und bleiben gesperrt; die Kanaele 0-7 gehoeren zu den
+  // Motor-Ausgaengen M1-M4 des Boards. SERVO,<7|8>,<us> mit 500..2500 us,
+  // SERVO,<7|8>,0 schaltet das Signal ab (Servo wird kraftlos).
+  // STOP und die Funkstille-Sicherung lassen den Servo, wo er ist.
+  if (command.startsWith("SERVO,")) {
+    int servoOutput;
+    int servoUs;
+    if (sscanf(command.c_str(), "SERVO,%d,%d", &servoOutput, &servoUs) == 2 &&
+        (servoOutput == 7 || servoOutput == 8) &&
+        (servoUs == 0 || (servoUs >= 500 && servoUs <= 2500))) {
+      uint8_t servoChannel = (uint8_t)(servoOutput + 7);  // S7 -> 14, S8 -> 15
+      if (servoUs == 0) {
+        pca9685.setPWM(servoChannel, 0, 4096);
+      } else {
+        pca9685.setPWM(servoChannel, 0, usToTicks((uint16_t)servoUs));
+      }
+      Serial.printf("OK SERVO S%d us=%d\n", servoOutput, servoUs);
+    } else {
+      Serial.println("ERR SERVO: SERVO,<7|8>,<500-2500 oder 0>");
+    }
     return;
   }
 

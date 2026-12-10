@@ -119,6 +119,10 @@ def valid_command(line: str) -> bool:
         return True
     if valid_stage6(command.upper().replace(" ", "")):
         return True
+    servo = re.fullmatch(r"SERVO,([78]),(\d{1,4})", command.upper().replace(" ", ""))
+    if servo:  # Greifer-Servo an Ausgang S7 oder S8; 0 = Signal aus
+        pulse = int(servo.group(2))
+        return pulse == 0 or 500 <= pulse <= 2500
     if command.upper().startswith("TGAIN,"):
         parts = command.split(",")
         return (

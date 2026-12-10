@@ -12,8 +12,12 @@ the Pi and shown in the window and the terminal.
 Mit Firmware Stage 6: H = Tiefe halten an/aus, J = Kurs halten an/aus
 (SPACE = STOP schaltet beides ab).
 
+Greifer (Servo an S7): G halten = oeffnen, T halten = schliessen, loslassen =
+bleibt stehen. Endlagen wie in joystick_pc.py oder per --grip-open/--grip-closed.
+
 Usage:
     python3.13 keyboard_pi.py --host <Pi-IP>
+    python3.13 keyboard_pi.py --host <Pi-IP> --level 200     Trockentest: Tasten geben nur 20 % Schub
 """
 
 import argparse
@@ -29,6 +33,7 @@ except ModuleNotFoundError:
         "  python3 -m pip install pygame"
     )
 
+from joystick_pc import GRIPPER_CLOSED_US, GRIPPER_OPEN_US, GRIPPER_OUTPUT, Gripper
 from rov_telemetry import parse_sens
 
 
@@ -37,22 +42,22 @@ SEND_RATE_HZ = 20
 TCP_PORT = 5005
 CONNECT_TIMEOUT_S = 2.0
 RECONNECT_PAUSE_S = 1.0
-WINDOW_SIZE = (900, 620)
+WINDOW_SIZE = (900, 700)
 
 
-def axis(positive: bool, negative: bool) -> int:
-    """Convert a positive/negative key pair to -1000, 0, or 1000."""
-    return (int(positive) - int(negative)) * CONTROL_VALUE
+def axis(positive: bool, negative: bool, level: int = CONTROL_VALUE) -> int:
+    """Convert a positive/negative key pair to -level, 0, or level."""
+    return (int(positive) - int(negative)) * level
 
 
-def read_keyboard() -> Tuple[int, int, int, int, bool]:
+def read_keyboard(level: int = CONTROL_VALUE) -> Tuple[int, int, int, int, bool]:
     """Read keyboard state and return surge, sway, yaw, heave, emergency."""
     keys = pygame.key.get_pressed()
 
-    surge = axis(keys[pygame.K_w], keys[pygame.K_s])
-    sway = axis(keys[pygame.K_d], keys[pygame.K_a])
-    yaw = axis(keys[pygame.K_e], keys[pygame.K_q])
-    heave = axis(keys[pygame.K_r], keys[pygame.K_f])
+    surge = axis(keys[pygame.K_w], keys[pygame.K_s], level)
+    sway = axis(keys[pygame.K_d], keys[pygame.K_a], level)
+    yaw = axis(keys[pygame.K_e], keys[pygame.K_q], level)
+    heave = axis(keys[pygame.K_r], keys[pygame.K_f], level)
     emergency = bool(keys[pygame.K_SPACE])
 
     return surge, sway, yaw, heave, emergency
@@ -142,6 +147,8 @@ def draw_window(
     emergency: bool,
     link: PiLink,
     last_sens: str,
+    gripper_text: str = "",
+    level: int = CONTROL_VALUE,
 ) -> None:
     """Draw key instructions, link state, command and latest sensor line."""
     screen.fill((22, 28, 36))
@@ -162,6 +169,8 @@ def draw_window(
         ("R / F : up / down", (235, 235, 235)),
         ("Z : zero depth + gyro   SPACE : emergency stop   ESC : quit", (255, 180, 100)),
         ("H : Tiefe halten   J : Kurs halten   (Firmware Stage 6)", (235, 235, 235)),
+        ("G / T : Greifer auf / zu (halten)", (235, 235, 235)),
+        (f"{gripper_text}   |   Schub pro Taste: {level / 10:.0f} %", (190, 200, 210)),
     ]
 
     y = 22
@@ -188,8 +197,12 @@ def draw_window(
     pygame.display.flip()
 
 
-def run(host: str, tcp_port: int) -> None:
+def run(host: str, tcp_port: int, level: int = CONTROL_VALUE,
+        gripper: Optional[Gripper] = None) -> None:
     link = PiLink(host, tcp_port)
+    level = max(50, min(CONTROL_VALUE, int(level)))
+    if gripper is None:
+        gripper = Gripper()
 
     pygame.init()
     pygame.display.set_caption("ROV Keyboard Controller (via Pi)")
@@ -216,8 +229,10 @@ def run(host: str, tcp_port: int) -> None:
 
             link.ensure_connected()
 
-            surge, sway, yaw, heave, emergency = read_keyboard()
+            surge, sway, yaw, heave, emergency = read_keyboard(level)
             control = (surge, sway, yaw, heave)
+            keys = pygame.key.get_pressed()
+            grip_command = gripper.update(time.monotonic(), bool(keys[pygame.K_g]), bool(keys[pygame.K_t]))
 
             if zero_requested:
                 link.send_line("ZERO\n")
@@ -225,6 +240,8 @@ def run(host: str, tcp_port: int) -> None:
                 link.send_line("STOP\n")
             else:
                 link.send_line(f"C,{surge},{sway},{yaw},{heave}\n")
+            if grip_command:
+                link.send_line(grip_command + "\n")
             sens = parse_sens(last_sens) if last_sens else None
             for axis_name in hold_keys:
                 if sens is None or not sens.stage6:
@@ -239,7 +256,8 @@ def run(host: str, tcp_port: int) -> None:
                 else:
                     print(f"ESP32: {line}")
 
-            draw_window(screen, font, small, control, emergency, link, last_sens)
+            draw_window(screen, font, small, control, emergency, link, last_sens,
+                        gripper.text(), level)
             clock.tick(SEND_RATE_HZ)
     finally:
         link.send_line("STOP\n")
@@ -259,13 +277,20 @@ def parse_args() -> argparse.Namespace:
         default=TCP_PORT,
         help=f"Pi TCP port, default {TCP_PORT}",
     )
+    parser.add_argument("--level", type=int, default=CONTROL_VALUE,
+                        help="Fahrbefehl pro Taste, 50..1000 (Trockentest: 200)")
+    parser.add_argument("--grip-output", type=int, default=GRIPPER_OUTPUT,
+                        help="Servo-Ausgang des Greifers: 7, 8 oder 0 = kein Greifer")
+    parser.add_argument("--grip-open", type=int, default=GRIPPER_OPEN_US, help="Servo-Wert ganz offen")
+    parser.add_argument("--grip-closed", type=int, default=GRIPPER_CLOSED_US, help="Servo-Wert Greifstellung")
     return parser.parse_args()
 
 
 def main() -> None:
     args = parse_args()
     try:
-        run(args.host, args.tcp_port)
+        run(args.host, args.tcp_port, args.level,
+            Gripper(args.grip_output, args.grip_open, args.grip_closed))
     except KeyboardInterrupt:
         print("\nInterrupted.")
 

@@ -112,6 +112,27 @@ int main() {
   check(fabs(field(sens, "depth=") - 0.5) < 0.01, "Tiefe: 0,50 m wird angezeigt");
   stub::pressureMbar = 1013.25;
 
+  {  // Greifer-Servo: nur S7/S8 (PCA-Kanaele 14/15), Thruster-Kanaele bleiben unberuehrt
+    uint16_t before[6];
+    for (int i = 0; i < 6; i++) before[i] = stub::pwmTicks[8 + i];
+    send("SERVO,7,1500");
+    send("SERVO,6,1500");
+    send("SERVO,0,1500");
+    send("SERVO,8,3000");
+    runFor(0.1);
+    auto v = takeLines();
+    bool same = true;
+    for (int i = 0; i < 6; i++) same = same && before[i] == stub::pwmTicks[8 + i];
+    check(!findLine(v, "OK SERVO S7 us=1500").empty() && stub::pwmTicks[14] == 307, "SERVO,7,1500: S7 = Kanal 14 auf 307 Ticks");
+    check(!findLine(v, "ERR SERVO").empty() && same && stub::pwmTicks[0] == 0 && stub::pwmTicks[15] == 0,
+          "SERVO: Thruster-Ausgang, Motor-Kanal und 3000 us abgelehnt, Thruster unveraendert");
+    send("SERVO,7,0");
+    send("SERVO,8,2000");
+    runFor(0.1);
+    takeLines();
+    check(stub::pwmTicks[14] == 4096 && stub::pwmTicks[15] == 410, "SERVO,7,0: Signal aus; SERVO,8,2000: Kanal 15");
+  }
+
   for (const char *q : {"DIRS", "GAIN", "TGAIN"}) {
     send(q);
     runFor(0.1);
@@ -234,7 +255,7 @@ int main() {
   auto reboot = takeLines();
   check(findLine(reboot, "PID D=1111,222,3333").find("YSIGN=-1") != std::string::npos,
         "Neustart: PID-Werte und Gier-Vorzeichen bleiben gespeichert");
-  check(!findLine(reboot, "T3=100/125%").empty() && !findLine(reboot, "GAIN above=120% below=120%").empty(),
+  check(!findLine(reboot, "T3=100/100%").empty() && !findLine(reboot, "GAIN above=120% below=120%").empty(),
         "Neustart: GAIN/TGAIN aus den Pooltests unveraendert");
   runFor(1.0);
   int n = 0;

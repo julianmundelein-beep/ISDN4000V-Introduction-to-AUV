@@ -1,0 +1,654 @@
+{
+  "configById": {
+    "Image!rov01": {
+      "imageMode": {
+        "imageTopic": "/camera/image",
+        "annotations": {
+          "/camera/annotations": {
+            "visible": true
+          }
+        }
+      },
+      "foxglovePanelTitle": "Kamera"
+    },
+    "Plot!rov02": {
+      "paths": [
+        {
+          "enabled": true,
+          "color": "#4fc3f7",
+          "label": "Tiefe",
+          "value": "/rov/state.depth",
+          "timestampMethod": "receiveTime"
+        },
+        {
+          "enabled": true,
+          "color": "#ffb300",
+          "label": "Soll",
+          "value": "/rov/state.hold_depth",
+          "timestampMethod": "receiveTime"
+        }
+      ],
+      "showLegend": true,
+      "legendDisplay": "floating",
+      "isSynced": true,
+      "followingViewWidth": 60.0,
+      "foxglovePanelTitle": "Tiefe in m"
+    },
+    "Plot!rov03": {
+      "paths": [
+        {
+          "enabled": true,
+          "color": "#81c784",
+          "label": "Kurs",
+          "value": "/rov/state.yaw",
+          "timestampMethod": "receiveTime"
+        },
+        {
+          "enabled": true,
+          "color": "#ffb300",
+          "label": "Soll",
+          "value": "/rov/state.hold_yaw",
+          "timestampMethod": "receiveTime"
+        }
+      ],
+      "showLegend": true,
+      "legendDisplay": "floating",
+      "isSynced": true,
+      "followingViewWidth": 60.0,
+      "foxglovePanelTitle": "Kurs in Grad"
+    },
+    "Indicator!rov04": {
+      "path": "/rov/state.armed",
+      "style": "background",
+      "rules": [
+        {
+          "rawValue": "true",
+          "operator": "=",
+          "color": "#f9a825",
+          "label": "ARMED"
+        }
+      ],
+      "fallbackColor": "#555555",
+      "fallbackLabel": "DISARMED",
+      "foxglovePanelTitle": "ARMED"
+    },
+    "Indicator!rov05": {
+      "path": "/rov/state.connected",
+      "style": "background",
+      "rules": [
+        {
+          "rawValue": "true",
+          "operator": "=",
+          "color": "#2e7d32",
+          "label": "ROV da"
+        }
+      ],
+      "fallbackColor": "#555555",
+      "fallbackLabel": "kein ROV",
+      "foxglovePanelTitle": "Verbindung"
+    },
+    "Indicator!rov06": {
+      "path": "/rov/state.hold_depth_on",
+      "style": "background",
+      "rules": [
+        {
+          "rawValue": "true",
+          "operator": "=",
+          "color": "#2e7d32",
+          "label": "Tiefe haelt"
+        }
+      ],
+      "fallbackColor": "#555555",
+      "fallbackLabel": "Tiefe frei",
+      "foxglovePanelTitle": "Tiefe halten"
+    },
+    "Indicator!rov07": {
+      "path": "/rov/state.hold_yaw_on",
+      "style": "background",
+      "rules": [
+        {
+          "rawValue": "true",
+          "operator": "=",
+          "color": "#2e7d32",
+          "label": "Kurs haelt"
+        }
+      ],
+      "fallbackColor": "#555555",
+      "fallbackLabel": "Kurs frei",
+      "foxglovePanelTitle": "Kurs halten"
+    },
+    "Indicator!rov08": {
+      "path": "/rov/auto.active",
+      "style": "background",
+      "rules": [
+        {
+          "rawValue": "true",
+          "operator": "=",
+          "color": "#1565c0",
+          "label": "AUTOMATIK"
+        }
+      ],
+      "fallbackColor": "#555555",
+      "fallbackLabel": "Hand",
+      "foxglovePanelTitle": "Automatik"
+    },
+    "RawMessages!rov09": {
+      "topicPath": "/rov/auto",
+      "fontSize": 14,
+      "foxglovePanelTitle": "Automatik"
+    },
+    "RawMessages!rov10": {
+      "topicPath": "/vision/sequence",
+      "fontSize": 14,
+      "foxglovePanelTitle": "Tags (Task 1)"
+    },
+    "3D!rov12": {
+      "layers": {
+        "gitter": {
+          "visible": true,
+          "instanceId": "gitter",
+          "layerId": "foxglove.Grid",
+          "label": "Gitter 1 m",
+          "order": 1,
+          "frameId": "welt",
+          "size": 10,
+          "divisions": 10,
+          "color": "#5c6bc0"
+        }
+      },
+      "topics": {
+        "/rov/scene": {
+          "visible": true
+        }
+      },
+      "cameraState": {
+        "distance": 2.2,
+        "perspective": true,
+        "phi": 60,
+        "thetaOffset": 30
+      },
+      "followTf": "rov",
+      "followMode": "follow-position",
+      "foxglovePanelTitle": "Lage"
+    },
+    "CallService!rov13": {
+      "serviceName": "rov/automatik",
+      "requestPayload": "{\"taste\": \"1\"}",
+      "buttonText": "1 Tags lesen",
+      "buttonColor": "#1565c0",
+      "editingMode": false,
+      "timeoutSeconds": 5,
+      "foxglovePanelTitle": "1 Tags lesen"
+    },
+    "CallService!rov14": {
+      "serviceName": "rov/automatik",
+      "requestPayload": "{\"taste\": \"2\"}",
+      "buttonText": "2 Ball greifen",
+      "buttonColor": "#1565c0",
+      "editingMode": false,
+      "timeoutSeconds": 5,
+      "foxglovePanelTitle": "2 Ball greifen"
+    },
+    "CallService!rov15": {
+      "serviceName": "rov/automatik",
+      "requestPayload": "{\"taste\": \"3\"}",
+      "buttonText": "3 Transit",
+      "buttonColor": "#1565c0",
+      "editingMode": false,
+      "timeoutSeconds": 5,
+      "foxglovePanelTitle": "3 Transit"
+    },
+    "CallService!rov16": {
+      "serviceName": "rov/automatik",
+      "requestPayload": "{\"taste\": \"4\"}",
+      "buttonText": "4 Ablegen",
+      "buttonColor": "#1565c0",
+      "editingMode": false,
+      "timeoutSeconds": 5,
+      "foxglovePanelTitle": "4 Ablegen"
+    },
+    "CallService!rov17": {
+      "serviceName": "rov/automatik",
+      "requestPayload": "{\"taste\": \"5\"}",
+      "buttonText": "5 Tor 1",
+      "buttonColor": "#1565c0",
+      "editingMode": false,
+      "timeoutSeconds": 5,
+      "foxglovePanelTitle": "5 Tor 1"
+    },
+    "CallService!rov18": {
+      "serviceName": "rov/automatik",
+      "requestPayload": "{\"taste\": \"6\"}",
+      "buttonText": "6 Anfahrt + Tags",
+      "buttonColor": "#1565c0",
+      "editingMode": false,
+      "timeoutSeconds": 5,
+      "foxglovePanelTitle": "6 Anfahrt + Tags"
+    },
+    "CallService!rov19": {
+      "serviceName": "rov/automatik_aus",
+      "requestPayload": "{}",
+      "buttonText": "Automatik AUS",
+      "buttonColor": "#c62828",
+      "editingMode": false,
+      "timeoutSeconds": 5,
+      "foxglovePanelTitle": "Automatik AUS"
+    },
+    "CallService!rov20": {
+      "serviceName": "rov/tiefe_halten",
+      "requestPayload": "{}",
+      "buttonText": "Tiefe halten",
+      "buttonColor": "#2e7d32",
+      "editingMode": false,
+      "timeoutSeconds": 5,
+      "foxglovePanelTitle": "Tiefe halten"
+    },
+    "CallService!rov21": {
+      "serviceName": "rov/kurs_halten",
+      "requestPayload": "{}",
+      "buttonText": "Kurs halten",
+      "buttonColor": "#2e7d32",
+      "editingMode": false,
+      "timeoutSeconds": 5,
+      "foxglovePanelTitle": "Kurs halten"
+    },
+    "CallService!rov22": {
+      "serviceName": "rov/disarm",
+      "requestPayload": "{}",
+      "buttonText": "DISARM",
+      "buttonColor": "#c62828",
+      "editingMode": false,
+      "timeoutSeconds": 5,
+      "foxglovePanelTitle": "DISARM"
+    },
+    "CallService!rov23": {
+      "serviceName": "rov/automatik",
+      "requestPayload": "{\"taste\": \"7\"}",
+      "buttonText": "7 Kal. 1,5 s",
+      "buttonColor": "#555555",
+      "editingMode": false,
+      "timeoutSeconds": 5,
+      "foxglovePanelTitle": "7 Kal. 1,5 s"
+    },
+    "CallService!rov24": {
+      "serviceName": "rov/automatik",
+      "requestPayload": "{\"taste\": \"8\"}",
+      "buttonText": "8 Kal. 3 s",
+      "buttonColor": "#555555",
+      "editingMode": false,
+      "timeoutSeconds": 5,
+      "foxglovePanelTitle": "8 Kal. 3 s"
+    },
+    "CallService!rov25": {
+      "serviceName": "rov/automatik",
+      "requestPayload": "{\"taste\": \"9\"}",
+      "buttonText": "9 Kal. 6 s",
+      "buttonColor": "#555555",
+      "editingMode": false,
+      "timeoutSeconds": 5,
+      "foxglovePanelTitle": "9 Kal. 6 s"
+    },
+    "CallService!rov26": {
+      "serviceName": "rov/nullen",
+      "requestPayload": "{}",
+      "buttonText": "Nullen (Z)",
+      "buttonColor": "#555555",
+      "editingMode": false,
+      "timeoutSeconds": 5,
+      "foxglovePanelTitle": "Nullen (Z)"
+    },
+    "CallService!rov27": {
+      "serviceName": "tags/neu",
+      "requestPayload": "{}",
+      "buttonText": "Tags neu",
+      "buttonColor": "#555555",
+      "editingMode": false,
+      "timeoutSeconds": 5,
+      "foxglovePanelTitle": "Tags neu"
+    },
+    "CallService!rov28": {
+      "serviceName": "kamera/foto",
+      "requestPayload": "{}",
+      "buttonText": "Foto",
+      "buttonColor": "#555555",
+      "editingMode": false,
+      "timeoutSeconds": 5,
+      "foxglovePanelTitle": "Foto"
+    },
+    "CallService!rov29": {
+      "serviceName": "kamera/serie",
+      "requestPayload": "{}",
+      "buttonText": "Serie an/aus",
+      "buttonColor": "#555555",
+      "editingMode": false,
+      "timeoutSeconds": 5,
+      "foxglovePanelTitle": "Serie an/aus"
+    },
+    "Teleop!rov30": {
+      "topic": "/cmd_vel",
+      "publishRate": 10,
+      "upButton": {
+        "field": "linear-x",
+        "value": 0.5
+      },
+      "downButton": {
+        "field": "linear-x",
+        "value": -0.5
+      },
+      "leftButton": {
+        "field": "angular-z",
+        "value": 0.5
+      },
+      "rightButton": {
+        "field": "angular-z",
+        "value": -0.5
+      },
+      "stopButton": {
+        "field": "linear-x",
+        "value": 0
+      },
+      "autoSendStopOnRelease": true,
+      "foxglovePanelTitle": "Vor/Zurueck, Drehen"
+    },
+    "Teleop!rov31": {
+      "topic": "/cmd_vel",
+      "publishRate": 10,
+      "upButton": {
+        "field": "linear-z",
+        "value": 0.5
+      },
+      "downButton": {
+        "field": "linear-z",
+        "value": -0.5
+      },
+      "leftButton": {
+        "field": "linear-y",
+        "value": 0.5
+      },
+      "rightButton": {
+        "field": "linear-y",
+        "value": -0.5
+      },
+      "stopButton": {
+        "field": "linear-x",
+        "value": 0
+      },
+      "autoSendStopOnRelease": true,
+      "foxglovePanelTitle": "Auf/Ab, Seitwaerts"
+    },
+    "Parameters!rov32": {
+      "foxglovePanelTitle": "autonomie.json"
+    },
+    "Plot!rov33": {
+      "paths": [
+        {
+          "enabled": true,
+          "color": "#4fc3f7",
+          "label": "vor",
+          "value": "/rov/command.surge",
+          "timestampMethod": "receiveTime"
+        },
+        {
+          "enabled": true,
+          "color": "#81c784",
+          "label": "seit",
+          "value": "/rov/command.sway",
+          "timestampMethod": "receiveTime"
+        },
+        {
+          "enabled": true,
+          "color": "#ffb300",
+          "label": "drehen",
+          "value": "/rov/command.yaw",
+          "timestampMethod": "receiveTime"
+        },
+        {
+          "enabled": true,
+          "color": "#e57373",
+          "label": "auf",
+          "value": "/rov/command.heave",
+          "timestampMethod": "receiveTime"
+        }
+      ],
+      "showLegend": true,
+      "legendDisplay": "floating",
+      "isSynced": true,
+      "followingViewWidth": 60.0,
+      "foxglovePanelTitle": "Fahrbefehl (-1000..1000)"
+    },
+    "Plot!rov34": {
+      "paths": [
+        {
+          "enabled": true,
+          "color": "#fff176",
+          "label": "Ball-Radius",
+          "value": "/vision/detections.ball_r",
+          "timestampMethod": "receiveTime"
+        },
+        {
+          "enabled": true,
+          "color": "#f06292",
+          "label": "Tag-Groesse",
+          "value": "/vision/detections.tag_size",
+          "timestampMethod": "receiveTime"
+        }
+      ],
+      "showLegend": true,
+      "legendDisplay": "floating",
+      "isSynced": true,
+      "followingViewWidth": 60.0,
+      "foxglovePanelTitle": "Bild: Ball und Tag (Pixel)"
+    },
+    "StateTransitions!rov35": {
+      "paths": [
+        {
+          "value": "/rov/auto.state",
+          "label": "Zustand",
+          "timestampMethod": "receiveTime"
+        },
+        {
+          "value": "/rov/command.source",
+          "label": "wer faehrt",
+          "timestampMethod": "receiveTime"
+        }
+      ],
+      "isSynced": true,
+      "foxglovePanelTitle": "Automatik-Zustand"
+    },
+    "RawMessages!rov36": {
+      "topicPath": "/rov/state",
+      "foxglovePanelTitle": "Zustand"
+    },
+    "Tab!rov11": {
+      "activeTabIdx": 0,
+      "tabs": [
+        {
+          "title": "Lage",
+          "layout": "3D!rov12"
+        },
+        {
+          "title": "Bedienen",
+          "layout": {
+            "direction": "column",
+            "first": {
+              "direction": "row",
+              "first": "CallService!rov13",
+              "second": {
+                "direction": "row",
+                "first": "CallService!rov14",
+                "second": "CallService!rov15",
+                "splitPercentage": 50.0
+              },
+              "splitPercentage": 33.33
+            },
+            "second": {
+              "direction": "column",
+              "first": {
+                "direction": "row",
+                "first": "CallService!rov16",
+                "second": {
+                  "direction": "row",
+                  "first": "CallService!rov17",
+                  "second": {
+                    "direction": "row",
+                    "first": "CallService!rov18",
+                    "second": "CallService!rov19",
+                    "splitPercentage": 50.0
+                  },
+                  "splitPercentage": 33.33
+                },
+                "splitPercentage": 25.0
+              },
+              "second": {
+                "direction": "column",
+                "first": {
+                  "direction": "row",
+                  "first": "CallService!rov20",
+                  "second": {
+                    "direction": "row",
+                    "first": "CallService!rov21",
+                    "second": "CallService!rov22",
+                    "splitPercentage": 50.0
+                  },
+                  "splitPercentage": 33.33
+                },
+                "second": {
+                  "direction": "column",
+                  "first": {
+                    "direction": "row",
+                    "first": "CallService!rov23",
+                    "second": {
+                      "direction": "row",
+                      "first": "CallService!rov24",
+                      "second": "CallService!rov25",
+                      "splitPercentage": 50.0
+                    },
+                    "splitPercentage": 33.33
+                  },
+                  "second": {
+                    "direction": "row",
+                    "first": "CallService!rov26",
+                    "second": {
+                      "direction": "row",
+                      "first": "CallService!rov27",
+                      "second": {
+                        "direction": "row",
+                        "first": "CallService!rov28",
+                        "second": "CallService!rov29",
+                        "splitPercentage": 50.0
+                      },
+                      "splitPercentage": 33.33
+                    },
+                    "splitPercentage": 25.0
+                  },
+                  "splitPercentage": 50.0
+                },
+                "splitPercentage": 33.33
+              },
+              "splitPercentage": 25.0
+            },
+            "splitPercentage": 20.0
+          }
+        },
+        {
+          "title": "Fahren",
+          "layout": {
+            "direction": "row",
+            "first": "Teleop!rov30",
+            "second": "Teleop!rov31",
+            "splitPercentage": 50.0
+          }
+        },
+        {
+          "title": "Werte",
+          "layout": "Parameters!rov32"
+        },
+        {
+          "title": "Verlauf",
+          "layout": {
+            "direction": "column",
+            "first": "Plot!rov33",
+            "second": {
+              "direction": "column",
+              "first": "Plot!rov34",
+              "second": "StateTransitions!rov35",
+              "splitPercentage": 50.0
+            },
+            "splitPercentage": 33.33
+          }
+        },
+        {
+          "title": "Roh",
+          "layout": "RawMessages!rov36"
+        }
+      ]
+    },
+    "RosOut!rov37": {
+      "topicToRender": "/log",
+      "showTime": true,
+      "showName": true,
+      "foxglovePanelTitle": "Meldungen"
+    }
+  },
+  "globalVariables": {},
+  "userNodes": {},
+  "playbackConfig": {
+    "speed": 1
+  },
+  "layout": {
+    "direction": "row",
+    "first": {
+      "direction": "column",
+      "first": "Image!rov01",
+      "second": {
+        "direction": "row",
+        "first": "Plot!rov02",
+        "second": "Plot!rov03",
+        "splitPercentage": 50.0
+      },
+      "splitPercentage": 71.43
+    },
+    "second": {
+      "direction": "column",
+      "first": {
+        "direction": "row",
+        "first": "Indicator!rov04",
+        "second": {
+          "direction": "row",
+          "first": "Indicator!rov05",
+          "second": {
+            "direction": "row",
+            "first": "Indicator!rov06",
+            "second": {
+              "direction": "row",
+              "first": "Indicator!rov07",
+              "second": "Indicator!rov08",
+              "splitPercentage": 50.0
+            },
+            "splitPercentage": 33.33
+          },
+          "splitPercentage": 25.0
+        },
+        "splitPercentage": 20.0
+      },
+      "second": {
+        "direction": "column",
+        "first": {
+          "direction": "row",
+          "first": "RawMessages!rov09",
+          "second": "RawMessages!rov10",
+          "splitPercentage": 50.0
+        },
+        "second": {
+          "direction": "column",
+          "first": "Tab!rov11",
+          "second": "RosOut!rov37",
+          "splitPercentage": 70.0
+        },
+        "splitPercentage": 18.92
+      },
+      "splitPercentage": 9.76
+    },
+    "splitPercentage": 58.0
+  }
+}

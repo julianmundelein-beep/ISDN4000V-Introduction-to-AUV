@@ -38,9 +38,9 @@ from typing import List, Optional
 from rov_telemetry import Sens, parse_sens
 
 # Am Becken eingestellt (Pooltests 24./25.10.2026); stehen auch als Standard im Code.
-EXPECTED_DIRS = [+1, -1, +1, +1, +1, -1]
+EXPECTED_DIRS = [-1, +1, +1, +1, +1, -1]   # seit 09.12.: links/rechts auf getauschten Kanaelen
 EXPECTED_GAIN = (120, 120)
-EXPECTED_TGAIN = [(100, 100), (100, 100), (100, 125), (100, 100), (100, 100), (100, 100)]
+EXPECTED_TGAIN = [(100, 100)] * 6   # seit 09.12.: kein Einzelausgleich mehr
 
 GREEN, RED, YELLOW, RESET = "\033[32m", "\033[31m", "\033[33m", "\033[0m"
 
@@ -143,7 +143,7 @@ def check_settings(link: RovLink, rep: Report) -> None:
         rep.fail("keine Antwort auf GAIN")
     if tgain:
         got = [(int(a), int(b)) for a, b in re.findall(r"T\d=(\d+)/(\d+)%", tgain)]
-        rep.check(got == EXPECTED_TGAIN, "TGAIN wie eingestellt (T3 unter Neutral 125 %, sonst 100 %)",
+        rep.check(got == EXPECTED_TGAIN, "TGAIN wie eingestellt (alle 100 %)",
                   f"TGAIN weicht ab: {tgain[6:]}")
     else:
         rep.fail("keine Antwort auf TGAIN")
@@ -181,6 +181,15 @@ def check_sensors(samples: List[Sens], rep: Report, submerged: bool) -> None:
                   f"IMU-Beschleunigung unplausibel: |a| = {g:.2f} m/s2 (erwartet ca. 9.8)")
         if abs(roll) > 15.0 or abs(pitch) > 15.0:
             rep.warn(f"ROV liegt schief (Roll {roll:+.0f}, Pitch {pitch:+.0f} Grad) - Trimmung pruefen")
+        span = imu[-1].rx_time - imu[0].rx_time
+        if span > 1.0 and imu[0].yaw is not None and imu[-1].yaw is not None:
+            # Der Kurs kommt nur aus dem Gyro (kein Kompass): ein falscher Nullwert laesst ihn wegdrehen.
+            drift = ((imu[-1].yaw - imu[0].yaw + 180.0) % 360.0 - 180.0) / span * 60.0
+            if abs(drift) > 10.0:
+                rep.warn(f"Kurs wandert {drift:+.0f} Grad/min. Liegt das ROV gerade still, den Gyro neu nullen: "
+                         "ROV ruhig halten, Taste Z im Steuerprogramm (Kurs halten folgt sonst dem Fehler)")
+            else:
+                rep.check(True, f"Kursdrift {drift:+.0f} Grad/min (nur aussagekraeftig, wenn das ROV still liegt)", "")
 
 
 def check_camera(host: str, port: int, rep: Report) -> None:

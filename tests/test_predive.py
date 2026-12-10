@@ -17,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import predive_check as pc   # noqa: E402
 
 
-def fake_rov(tgain3_below=125, depth=True):
+def fake_rov(tgain3_below=100, depth=True):
     server = socket.socket()
     server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     server.bind(("127.0.0.1", 0))
@@ -41,7 +41,7 @@ def fake_rov(tgain3_below=125, depth=True):
                 raw, buf = buf.split(b"\n", 1)
                 line = raw.decode().strip()
                 reply = {"VERSION": "VERSION stage6 2026-11-16",
-                         "DIRS": "DIRS T1=+1 T2=-1 T3=+1 T4=+1 T5=+1 T6=-1",
+                         "DIRS": "DIRS T1=-1 T2=+1 T3=+1 T4=+1 T5=+1 T6=-1",
                          "GAIN": "GAIN above=120% below=120%",
                          "TGAIN": f"TGAIN T1=100/100% T2=100/100% T3=100/{tgain3_below}% T4=100/100% T5=100/100% T6=100/100%"}.get(line)
                 if reply:
@@ -91,7 +91,7 @@ code, text = run(fake_rov(), cam)
 ok = code == 0 and "BEREIT" in text and "NICHT BEREIT" not in text
 print(("OK     " if ok else "FEHLER ") + "alles in Ordnung -> BEREIT"); failures += 0 if ok else 1
 if not ok: print(text)
-code, text = run(fake_rov(tgain3_below=100), cam)
+code, text = run(fake_rov(tgain3_below=125), cam)
 ok = code == 1 and "TGAIN weicht ab" in text
 print(("OK     " if ok else "FEHLER ") + "verstelltes TGAIN wird gemeldet"); failures += 0 if ok else 1
 code, text = run(fake_rov(depth=False), cam)

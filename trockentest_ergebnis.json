@@ -1,0 +1,32 @@
+{
+  "zeit": "2026-12-08 18:06",
+  "level": 200,
+  "thruster": [
+    {
+      "schritt": "vorwaerts",
+      "befehl": "C,200,0,0,0",
+      "ergebnis": "ok"
+    },
+    {
+      "schritt": "auf",
+      "befehl": "C,0,0,0,200",
+      "ergebnis": "falsch",
+      "beobachtung": "hat nur kurz gezittert lief nciht wirklich"
+    },
+    {
+      "schritt": "linke Seite",
+      "befehl": "C,100,0,100,0",
+      "ergebnis": "falsch",
+      "beobachtung": "vorne hat sich minimal gedreht, hinten nur wiede rgezittert"
+    },
+    {
+      "schritt": "rechte Seite",
+      "ergebnis": "abgebrochen"
+    }
+  ],
+  "greifer": {
+    "offen_us": 1000,
+    "offen_ok": false,
+    "greif_us": null
+  }
+}

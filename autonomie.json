@@ -1,0 +1,42 @@
+{
+  "task1": {
+    "min_cmd": 450,
+    "max_cmd": 650,
+    "lost_s": 12.0,
+    "approach_s": 15.0,
+    "approach_dive_m": 0.15,
+    "approach_turn_deg": 90.0,
+    "approach_m": 0.0,
+    "approach_heading_deg": 5.0,
+    "approach_brake_s": 0.8
+  },
+  "manoever": {
+    "cmd": 700,
+    "kal": [
+      [
+        1.5,
+        0.15
+      ],
+      [
+        3.0,
+        0.3
+      ],
+      [
+        6.0,
+        1.0
+      ]
+    ],
+    "gate_m": 0.85,
+    "transit_m": 3.0,
+    "drop_m": 0.35,
+    "back_m": 0.3,
+    "ball_min_cmd": 450,
+    "ball_max_cmd": 600,
+    "ball_dist_m": 0.2,
+    "ball_x": 0.558,
+    "ball_y": 0.988,
+    "ball_r": 0.125,
+    "ball_depth_m": 0.28,
+    "drop_depth_m": 0.57
+  }
+}

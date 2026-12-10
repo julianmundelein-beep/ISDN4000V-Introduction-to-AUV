@@ -1,0 +1,886 @@
+{
+  "version": 1,
+  "content": {
+    "type": "split",
+    "direction": "row",
+    "items": [
+      {
+        "proportion": 58,
+        "content": {
+          "type": "split",
+          "direction": "column",
+          "items": [
+            {
+              "proportion": 5,
+              "content": {
+                "type": "panel",
+                "panelType": "Image",
+                "config": {
+                  "imageMode": {
+                    "imageTopic": "/camera/image",
+                    "annotations": {
+                      "/camera/annotations": {
+                        "visible": true
+                      }
+                    }
+                  }
+                },
+                "title": "Kamera",
+                "version": 1
+              }
+            },
+            {
+              "proportion": 2,
+              "content": {
+                "type": "split",
+                "direction": "row",
+                "items": [
+                  {
+                    "proportion": 1,
+                    "content": {
+                      "type": "panel",
+                      "panelType": "Plot",
+                      "config": {
+                        "paths": [
+                          {
+                            "enabled": true,
+                            "color": "#4fc3f7",
+                            "label": "Tiefe",
+                            "value": "/rov/state.depth",
+                            "timestampMethod": "receiveTime"
+                          },
+                          {
+                            "enabled": true,
+                            "color": "#ffb300",
+                            "label": "Soll",
+                            "value": "/rov/state.hold_depth",
+                            "timestampMethod": "receiveTime"
+                          }
+                        ],
+                        "showLegend": true,
+                        "legendDisplay": "floating",
+                        "isSynced": true,
+                        "followingViewWidth": 60.0
+                      },
+                      "title": "Tiefe in m",
+                      "version": 1
+                    }
+                  },
+                  {
+                    "proportion": 1,
+                    "content": {
+                      "type": "panel",
+                      "panelType": "Plot",
+                      "config": {
+                        "paths": [
+                          {
+                            "enabled": true,
+                            "color": "#81c784",
+                            "label": "Kurs",
+                            "value": "/rov/state.yaw",
+                            "timestampMethod": "receiveTime"
+                          },
+                          {
+                            "enabled": true,
+                            "color": "#ffb300",
+                            "label": "Soll",
+                            "value": "/rov/state.hold_yaw",
+                            "timestampMethod": "receiveTime"
+                          }
+                        ],
+                        "showLegend": true,
+                        "legendDisplay": "floating",
+                        "isSynced": true,
+                        "followingViewWidth": 60.0
+                      },
+                      "title": "Kurs in Grad",
+                      "version": 1
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "proportion": 42,
+        "content": {
+          "type": "split",
+          "direction": "column",
+          "items": [
+            {
+              "proportion": 0.8,
+              "content": {
+                "type": "split",
+                "direction": "row",
+                "items": [
+                  {
+                    "proportion": 1,
+                    "content": {
+                      "type": "panel",
+                      "panelType": "Indicator",
+                      "config": {
+                        "path": "/rov/state.armed",
+                        "style": "background",
+                        "rules": [
+                          {
+                            "rawValue": "true",
+                            "operator": "=",
+                            "color": "#f9a825",
+                            "label": "ARMED"
+                          }
+                        ],
+                        "fallbackColor": "#555555",
+                        "fallbackLabel": "DISARMED"
+                      },
+                      "title": "ARMED",
+                      "version": 1
+                    }
+                  },
+                  {
+                    "proportion": 1,
+                    "content": {
+                      "type": "panel",
+                      "panelType": "Indicator",
+                      "config": {
+                        "path": "/rov/state.connected",
+                        "style": "background",
+                        "rules": [
+                          {
+                            "rawValue": "true",
+                            "operator": "=",
+                            "color": "#2e7d32",
+                            "label": "ROV da"
+                          }
+                        ],
+                        "fallbackColor": "#555555",
+                        "fallbackLabel": "kein ROV"
+                      },
+                      "title": "Verbindung",
+                      "version": 1
+                    }
+                  },
+                  {
+                    "proportion": 1,
+                    "content": {
+                      "type": "panel",
+                      "panelType": "Indicator",
+                      "config": {
+                        "path": "/rov/state.hold_depth_on",
+                        "style": "background",
+                        "rules": [
+                          {
+                            "rawValue": "true",
+                            "operator": "=",
+                            "color": "#2e7d32",
+                            "label": "Tiefe haelt"
+                          }
+                        ],
+                        "fallbackColor": "#555555",
+                        "fallbackLabel": "Tiefe frei"
+                      },
+                      "title": "Tiefe halten",
+                      "version": 1
+                    }
+                  },
+                  {
+                    "proportion": 1,
+                    "content": {
+                      "type": "panel",
+                      "panelType": "Indicator",
+                      "config": {
+                        "path": "/rov/state.hold_yaw_on",
+                        "style": "background",
+                        "rules": [
+                          {
+                            "rawValue": "true",
+                            "operator": "=",
+                            "color": "#2e7d32",
+                            "label": "Kurs haelt"
+                          }
+                        ],
+                        "fallbackColor": "#555555",
+                        "fallbackLabel": "Kurs frei"
+                      },
+                      "title": "Kurs halten",
+                      "version": 1
+                    }
+                  },
+                  {
+                    "proportion": 1,
+                    "content": {
+                      "type": "panel",
+                      "panelType": "Indicator",
+                      "config": {
+                        "path": "/rov/auto.active",
+                        "style": "background",
+                        "rules": [
+                          {
+                            "rawValue": "true",
+                            "operator": "=",
+                            "color": "#1565c0",
+                            "label": "AUTOMATIK"
+                          }
+                        ],
+                        "fallbackColor": "#555555",
+                        "fallbackLabel": "Hand"
+                      },
+                      "title": "Automatik",
+                      "version": 1
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "proportion": 1.4,
+              "content": {
+                "type": "split",
+                "direction": "row",
+                "items": [
+                  {
+                    "proportion": 1,
+                    "content": {
+                      "type": "panel",
+                      "panelType": "RawMessages",
+                      "config": {
+                        "topicPath": "/rov/auto",
+                        "fontSize": 14
+                      },
+                      "title": "Automatik",
+                      "version": 1
+                    }
+                  },
+                  {
+                    "proportion": 1,
+                    "content": {
+                      "type": "panel",
+                      "panelType": "RawMessages",
+                      "config": {
+                        "topicPath": "/vision/sequence",
+                        "fontSize": 14
+                      },
+                      "title": "Tags (Task 1)",
+                      "version": 1
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "proportion": 4.2,
+              "content": {
+                "type": "tabs",
+                "selectedTabIndex": 0,
+                "tabs": [
+                  {
+                    "title": "Lage",
+                    "content": {
+                      "type": "panel",
+                      "panelType": "ThreeDee",
+                      "config": {
+                        "layers": {
+                          "gitter": {
+                            "visible": true,
+                            "instanceId": "gitter",
+                            "layerId": "foxglove.Grid",
+                            "label": "Gitter 1 m",
+                            "order": 1,
+                            "frameId": "welt",
+                            "size": 10,
+                            "divisions": 10,
+                            "color": "#5c6bc0"
+                          }
+                        },
+                        "topics": {
+                          "/rov/scene": {
+                            "visible": true
+                          }
+                        },
+                        "cameraState": {
+                          "distance": 2.2,
+                          "perspective": true,
+                          "phi": 60,
+                          "thetaOffset": 30
+                        },
+                        "followTf": "rov",
+                        "followMode": "follow-position"
+                      },
+                      "title": "Lage",
+                      "version": 1
+                    }
+                  },
+                  {
+                    "title": "Bedienen",
+                    "content": {
+                      "type": "split",
+                      "direction": "column",
+                      "items": [
+                        {
+                          "proportion": 1,
+                          "content": {
+                            "type": "split",
+                            "direction": "row",
+                            "items": [
+                              {
+                                "proportion": 1,
+                                "content": {
+                                  "type": "panel",
+                                  "panelType": "ServiceCall",
+                                  "config": {
+                                    "serviceName": "rov/automatik",
+                                    "requestPayload": "{\"taste\": \"1\"}",
+                                    "buttonText": "1 Tags lesen",
+                                    "buttonColor": "#1565c0",
+                                    "editingMode": false,
+                                    "timeoutSeconds": 5
+                                  },
+                                  "title": "1 Tags lesen",
+                                  "version": 1
+                                }
+                              },
+                              {
+                                "proportion": 1,
+                                "content": {
+                                  "type": "panel",
+                                  "panelType": "ServiceCall",
+                                  "config": {
+                                    "serviceName": "rov/automatik",
+                                    "requestPayload": "{\"taste\": \"2\"}",
+                                    "buttonText": "2 Ball greifen",
+                                    "buttonColor": "#1565c0",
+                                    "editingMode": false,
+                                    "timeoutSeconds": 5
+                                  },
+                                  "title": "2 Ball greifen",
+                                  "version": 1
+                                }
+                              },
+                              {
+                                "proportion": 1,
+                                "content": {
+                                  "type": "panel",
+                                  "panelType": "ServiceCall",
+                                  "config": {
+                                    "serviceName": "rov/automatik",
+                                    "requestPayload": "{\"taste\": \"3\"}",
+                                    "buttonText": "3 Transit",
+                                    "buttonColor": "#1565c0",
+                                    "editingMode": false,
+                                    "timeoutSeconds": 5
+                                  },
+                                  "title": "3 Transit",
+                                  "version": 1
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "proportion": 1,
+                          "content": {
+                            "type": "split",
+                            "direction": "row",
+                            "items": [
+                              {
+                                "proportion": 1,
+                                "content": {
+                                  "type": "panel",
+                                  "panelType": "ServiceCall",
+                                  "config": {
+                                    "serviceName": "rov/automatik",
+                                    "requestPayload": "{\"taste\": \"4\"}",
+                                    "buttonText": "4 Ablegen",
+                                    "buttonColor": "#1565c0",
+                                    "editingMode": false,
+                                    "timeoutSeconds": 5
+                                  },
+                                  "title": "4 Ablegen",
+                                  "version": 1
+                                }
+                              },
+                              {
+                                "proportion": 1,
+                                "content": {
+                                  "type": "panel",
+                                  "panelType": "ServiceCall",
+                                  "config": {
+                                    "serviceName": "rov/automatik",
+                                    "requestPayload": "{\"taste\": \"5\"}",
+                                    "buttonText": "5 Tor 1",
+                                    "buttonColor": "#1565c0",
+                                    "editingMode": false,
+                                    "timeoutSeconds": 5
+                                  },
+                                  "title": "5 Tor 1",
+                                  "version": 1
+                                }
+                              },
+                              {
+                                "proportion": 1,
+                                "content": {
+                                  "type": "panel",
+                                  "panelType": "ServiceCall",
+                                  "config": {
+                                    "serviceName": "rov/automatik",
+                                    "requestPayload": "{\"taste\": \"6\"}",
+                                    "buttonText": "6 Anfahrt + Tags",
+                                    "buttonColor": "#1565c0",
+                                    "editingMode": false,
+                                    "timeoutSeconds": 5
+                                  },
+                                  "title": "6 Anfahrt + Tags",
+                                  "version": 1
+                                }
+                              },
+                              {
+                                "proportion": 1,
+                                "content": {
+                                  "type": "panel",
+                                  "panelType": "ServiceCall",
+                                  "config": {
+                                    "serviceName": "rov/automatik_aus",
+                                    "requestPayload": "{}",
+                                    "buttonText": "Automatik AUS",
+                                    "buttonColor": "#c62828",
+                                    "editingMode": false,
+                                    "timeoutSeconds": 5
+                                  },
+                                  "title": "Automatik AUS",
+                                  "version": 1
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "proportion": 1,
+                          "content": {
+                            "type": "split",
+                            "direction": "row",
+                            "items": [
+                              {
+                                "proportion": 1,
+                                "content": {
+                                  "type": "panel",
+                                  "panelType": "ServiceCall",
+                                  "config": {
+                                    "serviceName": "rov/tiefe_halten",
+                                    "requestPayload": "{}",
+                                    "buttonText": "Tiefe halten",
+                                    "buttonColor": "#2e7d32",
+                                    "editingMode": false,
+                                    "timeoutSeconds": 5
+                                  },
+                                  "title": "Tiefe halten",
+                                  "version": 1
+                                }
+                              },
+                              {
+                                "proportion": 1,
+                                "content": {
+                                  "type": "panel",
+                                  "panelType": "ServiceCall",
+                                  "config": {
+                                    "serviceName": "rov/kurs_halten",
+                                    "requestPayload": "{}",
+                                    "buttonText": "Kurs halten",
+                                    "buttonColor": "#2e7d32",
+                                    "editingMode": false,
+                                    "timeoutSeconds": 5
+                                  },
+                                  "title": "Kurs halten",
+                                  "version": 1
+                                }
+                              },
+                              {
+                                "proportion": 1,
+                                "content": {
+                                  "type": "panel",
+                                  "panelType": "ServiceCall",
+                                  "config": {
+                                    "serviceName": "rov/disarm",
+                                    "requestPayload": "{}",
+                                    "buttonText": "DISARM",
+                                    "buttonColor": "#c62828",
+                                    "editingMode": false,
+                                    "timeoutSeconds": 5
+                                  },
+                                  "title": "DISARM",
+                                  "version": 1
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "proportion": 1,
+                          "content": {
+                            "type": "split",
+                            "direction": "row",
+                            "items": [
+                              {
+                                "proportion": 1,
+                                "content": {
+                                  "type": "panel",
+                                  "panelType": "ServiceCall",
+                                  "config": {
+                                    "serviceName": "rov/automatik",
+                                    "requestPayload": "{\"taste\": \"7\"}",
+                                    "buttonText": "7 Kal. 1,5 s",
+                                    "buttonColor": "#555555",
+                                    "editingMode": false,
+                                    "timeoutSeconds": 5
+                                  },
+                                  "title": "7 Kal. 1,5 s",
+                                  "version": 1
+                                }
+                              },
+                              {
+                                "proportion": 1,
+                                "content": {
+                                  "type": "panel",
+                                  "panelType": "ServiceCall",
+                                  "config": {
+                                    "serviceName": "rov/automatik",
+                                    "requestPayload": "{\"taste\": \"8\"}",
+                                    "buttonText": "8 Kal. 3 s",
+                                    "buttonColor": "#555555",
+                                    "editingMode": false,
+                                    "timeoutSeconds": 5
+                                  },
+                                  "title": "8 Kal. 3 s",
+                                  "version": 1
+                                }
+                              },
+                              {
+                                "proportion": 1,
+                                "content": {
+                                  "type": "panel",
+                                  "panelType": "ServiceCall",
+                                  "config": {
+                                    "serviceName": "rov/automatik",
+                                    "requestPayload": "{\"taste\": \"9\"}",
+                                    "buttonText": "9 Kal. 6 s",
+                                    "buttonColor": "#555555",
+                                    "editingMode": false,
+                                    "timeoutSeconds": 5
+                                  },
+                                  "title": "9 Kal. 6 s",
+                                  "version": 1
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "proportion": 1,
+                          "content": {
+                            "type": "split",
+                            "direction": "row",
+                            "items": [
+                              {
+                                "proportion": 1,
+                                "content": {
+                                  "type": "panel",
+                                  "panelType": "ServiceCall",
+                                  "config": {
+                                    "serviceName": "rov/nullen",
+                                    "requestPayload": "{}",
+                                    "buttonText": "Nullen (Z)",
+                                    "buttonColor": "#555555",
+                                    "editingMode": false,
+                                    "timeoutSeconds": 5
+                                  },
+                                  "title": "Nullen (Z)",
+                                  "version": 1
+                                }
+                              },
+                              {
+                                "proportion": 1,
+                                "content": {
+                                  "type": "panel",
+                                  "panelType": "ServiceCall",
+                                  "config": {
+                                    "serviceName": "tags/neu",
+                                    "requestPayload": "{}",
+                                    "buttonText": "Tags neu",
+                                    "buttonColor": "#555555",
+                                    "editingMode": false,
+                                    "timeoutSeconds": 5
+                                  },
+                                  "title": "Tags neu",
+                                  "version": 1
+                                }
+                              },
+                              {
+                                "proportion": 1,
+                                "content": {
+                                  "type": "panel",
+                                  "panelType": "ServiceCall",
+                                  "config": {
+                                    "serviceName": "kamera/foto",
+                                    "requestPayload": "{}",
+                                    "buttonText": "Foto",
+                                    "buttonColor": "#555555",
+                                    "editingMode": false,
+                                    "timeoutSeconds": 5
+                                  },
+                                  "title": "Foto",
+                                  "version": 1
+                                }
+                              },
+                              {
+                                "proportion": 1,
+                                "content": {
+                                  "type": "panel",
+                                  "panelType": "ServiceCall",
+                                  "config": {
+                                    "serviceName": "kamera/serie",
+                                    "requestPayload": "{}",
+                                    "buttonText": "Serie an/aus",
+                                    "buttonColor": "#555555",
+                                    "editingMode": false,
+                                    "timeoutSeconds": 5
+                                  },
+                                  "title": "Serie an/aus",
+                                  "version": 1
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "title": "Fahren",
+                    "content": {
+                      "type": "split",
+                      "direction": "row",
+                      "items": [
+                        {
+                          "proportion": 1,
+                          "content": {
+                            "type": "panel",
+                            "panelType": "Teleop",
+                            "config": {
+                              "topic": "/cmd_vel",
+                              "publishRate": 10,
+                              "upButton": {
+                                "field": "linear-x",
+                                "value": 0.5
+                              },
+                              "downButton": {
+                                "field": "linear-x",
+                                "value": -0.5
+                              },
+                              "leftButton": {
+                                "field": "angular-z",
+                                "value": 0.5
+                              },
+                              "rightButton": {
+                                "field": "angular-z",
+                                "value": -0.5
+                              },
+                              "stopButton": {
+                                "field": "linear-x",
+                                "value": 0
+                              },
+                              "autoSendStopOnRelease": true
+                            },
+                            "title": "Vor/Zurueck, Drehen",
+                            "version": 1
+                          }
+                        },
+                        {
+                          "proportion": 1,
+                          "content": {
+                            "type": "panel",
+                            "panelType": "Teleop",
+                            "config": {
+                              "topic": "/cmd_vel",
+                              "publishRate": 10,
+                              "upButton": {
+                                "field": "linear-z",
+                                "value": 0.5
+                              },
+                              "downButton": {
+                                "field": "linear-z",
+                                "value": -0.5
+                              },
+                              "leftButton": {
+                                "field": "linear-y",
+                                "value": 0.5
+                              },
+                              "rightButton": {
+                                "field": "linear-y",
+                                "value": -0.5
+                              },
+                              "stopButton": {
+                                "field": "linear-x",
+                                "value": 0
+                              },
+                              "autoSendStopOnRelease": true
+                            },
+                            "title": "Auf/Ab, Seitwaerts",
+                            "version": 1
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "title": "Werte",
+                    "content": {
+                      "type": "panel",
+                      "panelType": "Parameters",
+                      "title": "autonomie.json",
+                      "version": 1
+                    }
+                  },
+                  {
+                    "title": "Verlauf",
+                    "content": {
+                      "type": "split",
+                      "direction": "column",
+                      "items": [
+                        {
+                          "proportion": 1,
+                          "content": {
+                            "type": "panel",
+                            "panelType": "Plot",
+                            "config": {
+                              "paths": [
+                                {
+                                  "enabled": true,
+                                  "color": "#4fc3f7",
+                                  "label": "vor",
+                                  "value": "/rov/command.surge",
+                                  "timestampMethod": "receiveTime"
+                                },
+                                {
+                                  "enabled": true,
+                                  "color": "#81c784",
+                                  "label": "seit",
+                                  "value": "/rov/command.sway",
+                                  "timestampMethod": "receiveTime"
+                                },
+                                {
+                                  "enabled": true,
+                                  "color": "#ffb300",
+                                  "label": "drehen",
+                                  "value": "/rov/command.yaw",
+                                  "timestampMethod": "receiveTime"
+                                },
+                                {
+                                  "enabled": true,
+                                  "color": "#e57373",
+                                  "label": "auf",
+                                  "value": "/rov/command.heave",
+                                  "timestampMethod": "receiveTime"
+                                }
+                              ],
+                              "showLegend": true,
+                              "legendDisplay": "floating",
+                              "isSynced": true,
+                              "followingViewWidth": 60.0
+                            },
+                            "title": "Fahrbefehl (-1000..1000)",
+                            "version": 1
+                          }
+                        },
+                        {
+                          "proportion": 1,
+                          "content": {
+                            "type": "panel",
+                            "panelType": "Plot",
+                            "config": {
+                              "paths": [
+                                {
+                                  "enabled": true,
+                                  "color": "#fff176",
+                                  "label": "Ball-Radius",
+                                  "value": "/vision/detections.ball_r",
+                                  "timestampMethod": "receiveTime"
+                                },
+                                {
+                                  "enabled": true,
+                                  "color": "#f06292",
+                                  "label": "Tag-Groesse",
+                                  "value": "/vision/detections.tag_size",
+                                  "timestampMethod": "receiveTime"
+                                }
+                              ],
+                              "showLegend": true,
+                              "legendDisplay": "floating",
+                              "isSynced": true,
+                              "followingViewWidth": 60.0
+                            },
+                            "title": "Bild: Ball und Tag (Pixel)",
+                            "version": 1
+                          }
+                        },
+                        {
+                          "proportion": 1,
+                          "content": {
+                            "type": "panel",
+                            "panelType": "StateTransitions",
+                            "config": {
+                              "paths": [
+                                {
+                                  "value": "/rov/auto.state",
+                                  "label": "Zustand",
+                                  "timestampMethod": "receiveTime"
+                                },
+                                {
+                                  "value": "/rov/command.source",
+                                  "label": "wer faehrt",
+                                  "timestampMethod": "receiveTime"
+                                }
+                              ],
+                              "isSynced": true
+                            },
+                            "title": "Automatik-Zustand",
+                            "version": 1
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "title": "Roh",
+                    "content": {
+                      "type": "panel",
+                      "panelType": "RawMessages",
+                      "config": {
+                        "topicPath": "/rov/state"
+                      },
+                      "title": "Zustand",
+                      "version": 1
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "proportion": 1.8,
+              "content": {
+                "type": "panel",
+                "panelType": "Log",
+                "config": {
+                  "topicToRender": "/log",
+                  "showTime": true,
+                  "showName": true
+                },
+                "title": "Meldungen",
+                "version": 1
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
