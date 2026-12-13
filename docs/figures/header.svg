@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 360" width="1280" height="360" role="img" aria-labelledby="t d">
+  <title id="t">Avengers ROV</title>
+  <desc id="d">Header banner: a six-thruster underwater vehicle seen from above, next to the title Avengers ROV and the course name ISDN 4000V, Introduction to Autonomous Underwater Vehicles, HKUST, fall 2026.</desc>
+  <defs>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0b3954"/>
+      <stop offset="1" stop-color="#06202f"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.78" cy="0.45" r="0.45">
+      <stop offset="0" stop-color="#1b7fa6" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#1b7fa6" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="caustic" width="120" height="60" patternUnits="userSpaceOnUse">
+      <path d="M0 30 C 20 18, 40 42, 60 30 S 100 18, 120 30" fill="none" stroke="#ffffff" stroke-opacity="0.045" stroke-width="2"/>
+    </pattern>
+  </defs>
+  <rect width="1280" height="360" fill="url(#water)"/>
+  <rect width="1280" height="360" fill="url(#caustic)"/>
+  <rect width="1280" height="360" fill="url(#glow)"/>
+
+  <!-- bubbles -->
+  <g fill="none" stroke="#bfe9ff" stroke-opacity="0.35">
+    <circle cx="1205" cy="62" r="5"/><circle cx="1222" cy="92" r="3"/><circle cx="1190" cy="118" r="2.5"/>
+    <circle cx="742" cy="300" r="4"/><circle cx="760" cy="276" r="2.5"/>
+  </g>
+
+  <!-- title block -->
+  <g font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+    <text x="72" y="96" fill="#7fd3f2" font-size="17" font-weight="600" letter-spacing="3">ISDN 4000V  ·  HKUST  ·  FALL 2026</text>
+    <text x="70" y="168" fill="#ffffff" font-size="64" font-weight="700" letter-spacing="-1">Avengers ROV</text>
+    <text x="72" y="214" fill="#d6eef8" font-size="22">A six-thruster underwater vehicle built to read ArUco tags,</text>
+    <text x="72" y="244" fill="#d6eef8" font-size="22">grab a golf ball and pass gates on its own.</text>
+    <g font-size="15" fill="#9cc7da">
+      <text x="72" y="300">ESP32 holds depth and heading  ·  Raspberry Pi 5 sees  ·  laptop decides</text>
+    </g>
+  </g>
+
+  <!-- ROV from above: frame, box, four vectored thrusters, two vertical thrusters, camera, gripper -->
+  <g stroke-linejoin="round">
+    <!-- frame (front to the right) -->
+    <rect x="860" y="92" width="240" height="176" rx="10" fill="none" stroke="#e8f6fc" stroke-width="7"/>
+    <line x1="980" y1="92" x2="980" y2="268" stroke="#e8f6fc" stroke-opacity="0.3" stroke-width="4"/>
+    <!-- watertight box -->
+    <rect x="920" y="138" width="120" height="84" rx="12" fill="#12506e" stroke="#7fd3f2" stroke-width="3"/>
+    <circle cx="980" cy="180" r="8" fill="#7fd3f2" fill-opacity="0.8"/>
+    <!-- vertical thrusters, side by side in the middle -->
+    <g fill="#0b3954" stroke="#ffb547" stroke-width="4">
+      <circle cx="980" cy="115" r="14"/><circle cx="980" cy="245" r="14"/>
+    </g>
+    <!-- vectored horizontal thrusters at 45 degrees in the corners -->
+    <g fill="#0b3954" stroke="#ffb547" stroke-width="4">
+      <rect x="-13" y="-22" width="26" height="44" rx="11" transform="translate(892 122) rotate(45)"/>
+      <rect x="-13" y="-22" width="26" height="44" rx="11" transform="translate(1068 122) rotate(-45)"/>
+      <rect x="-13" y="-22" width="26" height="44" rx="11" transform="translate(892 238) rotate(-45)"/>
+      <rect x="-13" y="-22" width="26" height="44" rx="11" transform="translate(1068 238) rotate(45)"/>
+    </g>
+    <!-- camera at the front of the box -->
+    <rect x="1046" y="168" width="16" height="24" rx="4" fill="#7fd3f2"/>
+    <!-- gripper with the golf ball -->
+    <path d="M 1100 160 L 1132 160 Q 1152 162 1154 174 M 1100 200 L 1132 200 Q 1152 198 1154 186" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="1137" cy="180" r="11" fill="#ffd400" stroke="#b39500" stroke-width="2"/>
+  </g>
+</svg>
