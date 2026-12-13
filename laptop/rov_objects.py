@@ -8,7 +8,7 @@ dafuer nicht; die Strecken zwischen den Aufgaben (Kette) bleiben Zeitfahrten,
 deren Fehler die Regelung am naechsten Objekt ausgleicht.
 
 Die Objekte liefert der Kamera-Server in /detections unter "objects"
-(YOLO-Lab/vision/pool_detect.py), der Simulator rechnet sie aus der Geometrie.
+(camera/vision/pool_detect.py), der Simulator rechnet sie aus der Geometrie.
 
 Stand 11.12.: im Simulator und an Beckenfotos geprueft, im Wasser noch nicht.
 Alle Klassen haben dieselbe Schnittstelle wie Task1Autonomy.

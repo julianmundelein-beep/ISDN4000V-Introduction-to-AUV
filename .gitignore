@@ -3,8 +3,16 @@ __pycache__/
 *.pyc
 .venv/
 
-# PlatformIO build output (build_dir lives outside the repo anyway)
+# PlatformIO build output (build_dir lives outside the repo anyway) and personal editor files
 .pio/
+firmware/.vscode/c_cpp_properties.json
+firmware/.vscode/launch.json
 
-# Original course template archive, superseded by ESP/ROV_ESP32/
-ESP/ROV_ESP32.zip
+# Original course template archive (an identical copy sits next to the repo)
+ESP/
+
+# Pool photos from the ROV camera: fetched with camera/fetch_captures.sh, not versioned
+camera/captures/
+
+# Foxglove recordings
+*.mcap

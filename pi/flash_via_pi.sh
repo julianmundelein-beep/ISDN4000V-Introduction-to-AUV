@@ -2,18 +2,18 @@
 # ESP32-Firmware ueber den Raspberry Pi aufspielen (ESP32 bleibt in der Box).
 # Baut src/main.cpp, kopiert Firmware, esptool und die aktuelle Bridge auf den
 # Pi, stoppt dort kurz die Bridge, flasht und startet sie wieder (auch bei Fehler).
-# esptool 4.5.1 (Pi/tools/esptool4, braucht nur pyserial) nutzt am Pi den
+# esptool 4.5.1 (pi/tools/esptool4, braucht nur pyserial) nutzt am Pi den
 # zuverlaessigeren UnixTightReset; esptool 3.x kam nicht in den Download-Modus.
 # Fragt nach dem Pi-Passwort (SSH und sudo).
 #
-#   bash flash_via_pi.sh               Stage 5 = src/main.cpp (Pi = 192.168.2.2)
-#   bash flash_via_pi.sh <Pi-Adresse>
-#   bash flash_via_pi.sh --stage 6     Stage 6 = 6_Autonomy.cpp (Tiefe/Kurs halten)
-#   bash flash_via_pi.sh --stage 5     zurueck auf Stage 5
+#   bash pi/flash_via_pi.sh            Stage 5 = src/main.cpp (Pi = 192.168.2.2)
+#   bash pi/flash_via_pi.sh <Pi-Adresse>
+#   bash pi/flash_via_pi.sh --stage 6     Stage 6 = 6_Autonomy.cpp (Tiefe/Kurs halten)
+#   bash pi/flash_via_pi.sh --stage 5     zurueck auf Stage 5
 #
 # Das Flashen loescht die im ESP32 gespeicherten Einstellungen (DIR, GAIN, TGAIN,
 # PID). Die am Becken eingestellten Werte stehen als Standard im Code beider
-# Stufen und sind danach wieder aktiv; pruefen mit: python3.13 predive_check.py
+# Stufen und sind danach wieder aktiv; pruefen mit: python3.13 laptop/predive_check.py
 set -e
 PI="192.168.2.2"
 STAGE=5
@@ -35,12 +35,12 @@ PIO="$HOME/.platformio/penv/bin/pio"
 FW="$HOME/.pio-build/ROV_ESP32/$ENV/firmware.factory.bin"
 
 echo "1/3 Baue Firmware Stage $STAGE ($SRC) ..."
-(cd ESP/ROV_ESP32 && "$PIO" run -e "$ENV" | tail -3)
+(cd ../firmware && "$PIO" run -e "$ENV" | tail -3)
 [ -f "$FW" ] || { echo "Firmware-Datei fehlt: $FW"; exit 1; }
 
 echo "2/3 Kopiere Firmware, esptool und Bridge auf pi@$PI ..."
-scp "$FW" Pi/joystick_pi.py "pi@$PI:~/"
-scp -r -q Pi/tools/esptool4 "pi@$PI:~/"
+scp "$FW" joystick_pi.py "pi@$PI:~/"
+scp -r -q tools/esptool4 "pi@$PI:~/"
 
 echo "3/3 Flashe ESP32 ueber den Pi ..."
 ssh -t "pi@$PI" '
@@ -65,8 +65,8 @@ ssh -t "pi@$PI" '
     || { echo "FLASHEN FEHLGESCHLAGEN - alte Firmware laeuft weiter"; exit 1; }
   echo "FLASHEN OK"
 '
-echo "Fertig (Stage $STAGE). Einstellungen pruefen:  python3.13 predive_check.py --host $PI"
-echo "Steuerung neu starten:                        python3.13 joystick_pc.py --host $PI"
+echo "Fertig (Stage $STAGE). Einstellungen pruefen:  python3.13 laptop/predive_check.py --host $PI"
+echo "Steuerung neu starten:                        python3.13 laptop/joystick_pc.py --host $PI"
 if [ "$STAGE" = 6 ]; then
-  echo "Stage 6, einmalig im Wasser: python3.13 rov_cmd.py YAWCAL   (ROV dreht sich kurz; bestimmt das Vorzeichen der Gierachse)"
+  echo "Stage 6, einmalig im Wasser: python3.13 laptop/rov_cmd.py YAWCAL   (ROV dreht sich kurz; bestimmt das Vorzeichen der Gierachse)"
 fi

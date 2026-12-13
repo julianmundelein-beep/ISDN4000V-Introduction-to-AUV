@@ -347,7 +347,7 @@ class World:
         return info
 
     def _objects(self, cam: Vec3, right: Vec3, down: Vec3, forward: Vec3, focal: float) -> List[dict]:
-        """Zielscheibe, Torpfosten und Tore im Bild (Format wie YOLO-Lab/vision/pool_detect.py)."""
+        """Zielscheibe, Torpfosten und Tore im Bild (Format wie camera/vision/pool_detect.py)."""
         def project(point: Vec3) -> Optional[Tuple[float, float, float]]:
             d = (point[0] - cam[0], point[1] - cam[1], point[2] - cam[2])
             zc = d[0] * forward[0] + d[1] * forward[1] + d[2] * forward[2]

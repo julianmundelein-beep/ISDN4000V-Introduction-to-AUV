@@ -3,14 +3,14 @@
 # Kopiert die Bridge auf den Pi und richtet sie als Dienst ein, der bei
 # jedem Einschalten automatisch startet. Fragt nach dem Pi-Passwort.
 #
-#   bash setup_pi.sh            (Pi = raspberrypi.local)
-#   bash setup_pi.sh <Pi-IP>
+#   bash pi/setup_pi.sh            (Pi = raspberrypi.local)
+#   bash pi/setup_pi.sh <Pi-IP>
 set -e
 PI="${1:-raspberrypi.local}"
 cd "$(dirname "$0")"
 
 echo "1/3 Kopiere Bridge und Dienst auf pi@$PI ..."
-scp Pi/joystick_pi.py Pi/rov-bridge.service Pi/60-rov-eth0.yaml "pi@$PI:~/"
+scp joystick_pi.py rov-bridge.service 60-rov-eth0.yaml "pi@$PI:~/"
 
 echo "2/3 Richte Dienst ein (sudo-Passwort = Pi-Passwort) ..."
 ssh -t "pi@$PI" '
@@ -38,5 +38,5 @@ ssh -t "pi@$PI" '
 
 echo "3/3 Fertig. Laptop-LAN-Adapter manuell auf 192.168.2.10 / 255.255.255.0 stellen, dann:"
 echo "    ping -c 2 192.168.2.2"
-echo "    python3.13 keyboard_pi.py --host 192.168.2.2"
-echo "    python3.13 joystick_pc.py --host 192.168.2.2"
+echo "    python3.13 laptop/keyboard_pi.py --host 192.168.2.2"
+echo "    python3.13 laptop/joystick_pc.py --host 192.168.2.2"

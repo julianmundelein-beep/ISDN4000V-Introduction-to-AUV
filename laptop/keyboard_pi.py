@@ -1,7 +1,7 @@
 """ROV keyboard controller over the tether (PC -> TCP -> Raspberry Pi -> ESP32).
 
 Same keys and protocol as keyboard_control.py, but instead of a USB serial
-port it connects to Pi/joystick_pi.py on the Raspberry Pi:
+port it connects to pi/joystick_pi.py on the Raspberry Pi:
 
     C,surge,sway,yaw,heave\n   (each -1000..1000, sent at 20 Hz)
     STOP\n

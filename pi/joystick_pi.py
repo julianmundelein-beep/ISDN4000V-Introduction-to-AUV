@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Raspberry Pi serial bridge for the ROV.
 
-Listens on TCP for packets from scripts/joystick_pc.py and forwards them
+Listens on TCP for packets from laptop/joystick_pc.py and forwards them
 to the ESP32 USB serial port:
 
     C,surge,sway,yaw,heave\\n
@@ -106,7 +106,7 @@ def select_port(requested_port: Optional[str]) -> str:
         print(f"  {port}")
     raise SystemExit(
         "Specify the ESP32 port, for example:\n"
-        "  python3 scripts/joystick_pi.py --port /dev/ttyUSB0"
+        "  python3 pi/joystick_pi.py --port /dev/ttyUSB0"
     )
 
 

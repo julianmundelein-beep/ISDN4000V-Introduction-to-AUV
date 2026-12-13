@@ -64,7 +64,7 @@ def select_port(requested_port: Optional[str]) -> str:
         print(f"  {port}")
     raise SystemExit(
         "Specify the ESP32 port, for example:\n"
-        "  python3 scripts/keyboard_control.py "
+        "  python3.13 laptop/keyboard_control.py "
         "--port /dev/cu.usbserial-0001"
     )
 

@@ -38,7 +38,7 @@ from typing import Dict, List, Optional, Sequence, Tuple
 N_TAGS = 10
 SLOT_S = 3.0                      # Display am 10.12.: 3 s je Tag, 3 s weiss
 PORT_PATTERNS = ("/dev/cu.usbmodem*", "/dev/cu.wchusbserial*", "/dev/cu.usbserial*", "/dev/ttyACM*", "/dev/ttyUSB*")
-DEFAULT_OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "YOLO-Lab", "captures")
+DEFAULT_OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "camera", "captures")
 
 
 # ---------------------------------------------------------------- Auswertung (ohne Hardware pruefbar)
@@ -221,7 +221,7 @@ def run(args) -> int:
     cam = Camera(args.host, args.vision_port)
     health = cam.get("/health", 3.0)
     if health is None:
-        print(f"FEHLER: Kamera-Server {cam.base} antwortet nicht (bash live_view.sh --vision im Ordner YOLO-Lab)")
+        print(f"FEHLER: Kamera-Server {cam.base} antwortet nicht (bash camera/live_view.sh --vision)")
         return 2
     print(f"Kamera-Server: {health.get('fps', '?')} Bilder/s, {health.get('width', '?')}x{health.get('height', '?')}")
 

@@ -14,7 +14,7 @@ import threading
 import time
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "Pi"))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent / "pi"))
 import joystick_pi as bridge   # noqa: E402
 
 GOOD = ["C,0,0,0,0", "C,-1000,1000,5,-7", "STOP", "0", "status", "ZERO", "DIRS", "GAIN", "GAIN,120,120",

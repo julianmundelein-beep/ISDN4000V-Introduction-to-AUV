@@ -7,9 +7,9 @@ ESP32 already understands:
     C,surge,sway,yaw,heave\\n
     STOP\\n
 
-over TCP to the Raspberry Pi bridge (scripts/joystick_pi.py).
+over TCP to the Raspberry Pi bridge (pi/joystick_pi.py).
 
-Keep AXIS_MAP / AXIS_INVERT in sync with joystick_control.py after you
+Keep AXIS_MAP / AXIS_INVERT in sync with the course script joystick_control.py after you
 calibrate. This program does not open a serial port.
 
 Zusaetze fuer das Final Demo (brauchen Firmware Stage 6 auf dem ESP32; mit
@@ -71,7 +71,7 @@ WINDOW_SIZE = (1180, 680)
 VISION_PORT = 8081   # camera_stream.py auf dem Pi
 DEADZONE = 0.12
 
-# Same mapping as scripts/joystick_control.py.
+# Same mapping as the course script joystick_control.py.
 # Gemessen 2026-10-24 am Logitech F310 im D-Modus (Schalter hinten auf D):
 # linker Stick X=0 / Y=1, rechter Stick X=3 / Y=4 (2 und 5 = Trigger).
 AXIS_MAP = {
@@ -201,7 +201,7 @@ def select_joystick(requested_index: Optional[int]) -> pygame.joystick.Joystick:
     if count == 0:
         raise SystemExit(
             "No joystick detected. Plug it in and try again.\n"
-            "List devices with: python3 scripts/joystick_pc.py --list"
+            "List devices with: python3 laptop/joystick_pc.py --list"
         )
 
     index = 0 if requested_index is None else requested_index
@@ -926,7 +926,7 @@ def main() -> None:
     if not args.host:
         raise SystemExit(
             "Specify the Pi address, for example:\n"
-            "  python3 scripts/joystick_pc.py --host 192.168.2.1"
+            "  python3 laptop/joystick_pc.py --host 192.168.2.1"
         )
 
     config_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), AUTONOMY_FILE)
