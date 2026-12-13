@@ -1,0 +1,19 @@
+[Unit]
+Description=ROV vision: Kamera-Stream, Ball, ArUco-Reihenfolge (Port 8081)
+After=network.target
+
+[Service]
+User=pi
+WorkingDirectory=/home/pi/yolo-lab
+Environment=PYTHONUNBUFFERED=1
+Environment=YOLO_OFFLINE=true
+# --vision: Ball (Farbe+Kreis) und ArUco in jedem Bild, Task-1-Reihenfolge.
+# --detect --yolo-off: YOLO-Modell geladen, aber pausiert (spart Waerme in der
+# Box); einschalten im Browser oder per POST /mode?yolo=1.
+ExecStart=/home/pi/yolo-lab/venv/bin/python /home/pi/yolo-lab/camera_stream.py --vision --detect --yolo-off --port 8081
+# Kamera noch nicht eingesteckt -> alle 5 s neu versuchen.
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

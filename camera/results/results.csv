@@ -1,0 +1,10 @@
+format,precision,file,size_mb,fps,ms_per_frame,mAP50,mAP50_95,note
+PyTorch,FP32,best.pt,5.4,4.1,241.4,0.995,0.887,
+ONNX,FP32,yolo11n-fp32.onnx,10.6,5.2,192.5,0.995,0.881,
+ONNX,FP16,yolo11n-fp16.onnx,5.4,4.8,207.9,0.995,0.877,
+ONNX,INT8,yolo11n-int8.onnx,3.2,6.6,151.3,0.995,0.843,
+NCNN,FP32,yolo11n-fp32_ncnn_model,10.5,10.3,97.1,0.995,0.877,
+NCNN,FP16,yolo11n-fp16_ncnn_model,5.3,10.4,96.6,0.995,0.881,
+MNN,FP32,yolo11n-fp32.mnn,10.5,9.2,109.0,0.995,0.875,
+MNN,FP16,yolo11n-fp16.mnn,5.3,9.2,109.0,0.995,0.879,
+MNN,INT8,yolo11n-int8.mnn,2.9,9.1,109.3,0.995,0.877,
