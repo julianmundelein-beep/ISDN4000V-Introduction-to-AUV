@@ -466,6 +466,83 @@
                                   "type": "panel",
                                   "panelType": "ServiceCall",
                                   "config": {
+                                    "serviceName": "rov/automatik",
+                                    "requestPayload": "{\"taste\": \"b\"}",
+                                    "buttonText": "B Ablegen n. Bild",
+                                    "buttonColor": "#1565c0",
+                                    "editingMode": false,
+                                    "timeoutSeconds": 5
+                                  },
+                                  "title": "B Ablegen n. Bild",
+                                  "version": 1
+                                }
+                              },
+                              {
+                                "proportion": 1,
+                                "content": {
+                                  "type": "panel",
+                                  "panelType": "ServiceCall",
+                                  "config": {
+                                    "serviceName": "rov/automatik",
+                                    "requestPayload": "{\"taste\": \"v\"}",
+                                    "buttonText": "V Tor n. Bild",
+                                    "buttonColor": "#1565c0",
+                                    "editingMode": false,
+                                    "timeoutSeconds": 5
+                                  },
+                                  "title": "V Tor n. Bild",
+                                  "version": 1
+                                }
+                              },
+                              {
+                                "proportion": 1,
+                                "content": {
+                                  "type": "panel",
+                                  "panelType": "ServiceCall",
+                                  "config": {
+                                    "serviceName": "rov/automatik",
+                                    "requestPayload": "{\"taste\": \"u\"}",
+                                    "buttonText": "U Transit+Ablegen",
+                                    "buttonColor": "#1565c0",
+                                    "editingMode": false,
+                                    "timeoutSeconds": 5
+                                  },
+                                  "title": "U Transit+Ablegen",
+                                  "version": 1
+                                }
+                              },
+                              {
+                                "proportion": 1,
+                                "content": {
+                                  "type": "panel",
+                                  "panelType": "ServiceCall",
+                                  "config": {
+                                    "serviceName": "rov/automatik",
+                                    "requestPayload": "{\"taste\": \"0\"}",
+                                    "buttonText": "0 Kette",
+                                    "buttonColor": "#1565c0",
+                                    "editingMode": false,
+                                    "timeoutSeconds": 5
+                                  },
+                                  "title": "0 Kette",
+                                  "version": 1
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "proportion": 1,
+                          "content": {
+                            "type": "split",
+                            "direction": "row",
+                            "items": [
+                              {
+                                "proportion": 1,
+                                "content": {
+                                  "type": "panel",
+                                  "panelType": "ServiceCall",
+                                  "config": {
                                     "serviceName": "rov/tiefe_halten",
                                     "requestPayload": "{}",
                                     "buttonText": "Tiefe halten",

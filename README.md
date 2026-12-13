@@ -213,6 +213,32 @@ In der Foxglove-App: „Open connection“ → „Foxglove WebSocket“ → `ws:
 
 Der Server ist nur vom eigenen Laptop aus erreichbar (127.0.0.1). Fehlt das Paket, läuft das Steuerprogramm ohne Foxglove weiter und meldet das beim Start.
 
+### Automatik nach Kamerabild: Scheibe, Tore, Kette (`rov_objects.py`)
+
+Stand 11.12.: im Simulator und an Beckenfotos geprüft, **im Wasser noch nicht gefahren**. Die erprobten Tasten 1–6 sind davon unberührt.
+
+Der Kamera-Server meldet zusätzlich zur Tag- und Ball-Erkennung Zielscheibe, Torpfosten und Tore (`YOLO-Lab/vision/pool_detect.py`, in `/detections` unter `objects`). Aus der bekannten Größe (Scheibe 0,48 m, Tor 0,5 m) folgt eine grobe 3D-Lage **relativ zum Objekt**: Abstand nach vorn, Seitenversatz, Höhe. Darauf wird geregelt wie vor dem Tag-Display. Eine Beckenkarte gibt es nicht; die Strecken zwischen den Aufgaben bleiben Zeitfahrten, deren Fehler die Regelung am nächsten Objekt ausgleicht.
+
+| Taste | Ablauf | Startlage |
+|---|---|---|
+| **B** | Ablegen nach Bild: auf `drop_depth_m` gehen, Scheibe suchen (zurücksetzen, wenn sie zu nah unter dem Bildrand liegt), mittig anfahren. Das letzte Stück fährt es ohne Bild, weil die Scheibe vor dem Ziel unten aus dem Bild wandert; die Länge folgt aus der zuletzt gemessenen Lage. Dann öffnen und zurück | Ball im Greifer, Scheibe grob voraus |
+| **V** | Tor nach Bild: Tor suchen (roter Pfosten links), bei geradem Kurs mittig davorsetzen, durchfahren. Sieht es nur einen Pfosten, schätzt es die Tormitte daneben. Suche: erst 60° nach rechts und links; ist dort nichts, einmal ganz herum (20° je 1,5 s). Ein Tor, das dabei weit ab vom Startkurs auftaucht, wird zum neuen Sollkurs, wenn es breit genug im Bild steht (`gate_min_aspect`); fast von der Seite gesehene Tore und Tore von hinten bleiben außen vor. `search_rounds: 0` schaltet die Rundumsuche ab (Tether!) | Tor grob voraus, mindestens etwa 0,7 m entfernt (sonst passen nicht beide Pfosten ins Bild) |
+| **U** | Transit und Ablegen nach Bild (11.12., nach den Beobachtungen am Becken): `transit_side_s` Sekunden seitlich nach rechts am orangen Tor vorbei, dann geradeaus (höchstens `transit_advance_m`), bis die Scheibe im Bild ist, mittig anfahren wie beim Tag. Mit `drop_view: true` fährt es weiter, bis die blaue Mitte unten aus dem Bild ist, dann noch `drop_extra_m` und lässt los. Tiefe: `disc_depth_m` (0,50 m) | Ball im Greifer, vor dem Rack, Bug zur Scheibenseite (wie Taste 3) |
+| **0** | Kette aus `autonomie.json`, Abschnitt `kette`: mehrere Aufgaben nacheinander mit Zwischenstrecken | wie die erste Stufe |
+
+Werte im Abschnitt `objekte` von `autonomie.json` (fehlende bleiben beim Vorgabewert, siehe `ObjectConfig`):
+
+- `cam_f_px`, `cam_tilt_deg`: Brennweite in Pixeln und Kameraneigung. **Annahmen** (736 px, 14°), nur für die Meter-Angaben und das letzte Stück beim Ablegen. Landet der Ball zu kurz oder zu weit, `drop_extra_m` nachstellen (+ = weiter vor).
+- `gate_depth_m`: feste Tiefe für die Tordurchfahrt (0 = Tiefe beim Start behalten), `gate_blind_m`: Strecke durch das Tor ohne Bild. Eingetragen: 0,40 m.
+- `disc_depth_m`: Tiefe für „Ablegen nach Bild“ (0 = `drop_depth_m`). Eingetragen: 0,30 m, weil die Kamera die Scheibe aus 0,57 m Tiefe nur ganz flach sieht; der Ball fällt dann etwa 0,3 m. Beide Tiefen sind aus den Fotos geschätzt (Boden bei etwa 0,6 m Anzeige), nicht im Wasser geprüft.
+- `min_cmd`, `max_cmd`, `k_sway`: wie bei `task1`.
+
+In `autonomie.json` steht seit 11.12. eine Kette für das echte Becken (Kurse in Grad relativ zum Startkurs, + = rechts). Strecken und Kurse stammen aus dem Simulator-Becken, die Tiefen aus den Fotos; **nichts davon ist im Wasser gefahren**. Route: Start wie Taste 6 → Tags → zum Rack (0,95 m zurück, 0,95 m quer) → Ball → 0,62 m zur Beckenmitte → 1,5 m Transit auf der Mittellinie (frei zwischen dem orangen Tor und den Toren an der Display-Seite, die Scheibe liegt voraus) → Ablegen nach Bild → über die Scheibe nach T3A → lila Tor auf Zeit → oranges und gelbes Tor nach Bild. Der Weg führt nicht durch T2C; der Transit-Punkt dorthin entfällt damit.
+
+Für die langen Strecken steht in `manoever.kal` ein vierter Punkt `[15.0, 2.1]`: Er stammt aus Ablauf 6 (15 s Fahrt von der Startzone bis vor das Display, im Becken eingestellt). Ohne ihn rechnet die Fortschreibung der drei Kalibrierfahrten Strecken über 1 m zu schnell. Er verlängert auch die Zeitfahrt von Taste 3 (3,0 m: 22 s statt 15 s).
+
+Aufgaben: `tags` (mit `"anfahrt": true` wie Taste 6), `strecke` (`kurs`, `tiefe_m`, `strecke_m`, alle wahlweise), `ball` (erst Ball suchen, dann greifen), `ablegen`, `tor` (nach Bild, `farbe` wahlweise), `tor_zeit` (Zeitfahrt wie Taste 5). Scheitert eine Stufe, endet die Kette dort mit einer Meldung. Im Simulator (Becken der Skizze, Taste 0, Startlage F9) läuft die ganze Kette in 8 von 10 Startlagen bis zum Ende; der Rest scheitert meist daran, dass nach einer Zeitfahrt das nächste Objekt nicht im Bild liegt.
+
 ### Tag-Test mit dem Display am USB
 Das Tag-Display (ESP32-S3) meldet sich am USB als serielles Gerät und zeigt auf den Befehl `R` eine neue Zufallsfolge, die es als `Sequence: ...` zurückmeldet. `tag_test.py` nutzt das als Wahrheit:
 ```
@@ -225,6 +251,7 @@ Der Test fährt nichts: Er spricht nur das Display an und liest den Kamera-Serve
 ### Tests ohne Hardware
 ```bash
 python3.13 tests/test_foxglove.py            # Foxglove-Anbindung (Dienste, Parameter, Teleop, Simulator)
+python3.13 tests/test_objects.py              # Automatik nach Kamerabild: Scheibe, Tor, Kette (im Simulator)
 python3.13 tests/test_sim.py                  # Fahrsimulator: Regeln, Punkte, Fenster, Mitfahren des echten ROV
 python3.13 tests/test_autonomie.py            # Automatik (Tor 1, Ball greifen, Transit, Ablegen, Tags) in der Simulation
 bash ESP/ROV_ESP32/test_host/run_tests.sh     # Regelungskern, Firmware Stage 5/6 gegen simulierte Hardware

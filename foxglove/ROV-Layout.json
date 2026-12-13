@@ -235,6 +235,42 @@
       "foxglovePanelTitle": "Automatik AUS"
     },
     "CallService!rov20": {
+      "serviceName": "rov/automatik",
+      "requestPayload": "{\"taste\": \"b\"}",
+      "buttonText": "B Ablegen n. Bild",
+      "buttonColor": "#1565c0",
+      "editingMode": false,
+      "timeoutSeconds": 5,
+      "foxglovePanelTitle": "B Ablegen n. Bild"
+    },
+    "CallService!rov21": {
+      "serviceName": "rov/automatik",
+      "requestPayload": "{\"taste\": \"v\"}",
+      "buttonText": "V Tor n. Bild",
+      "buttonColor": "#1565c0",
+      "editingMode": false,
+      "timeoutSeconds": 5,
+      "foxglovePanelTitle": "V Tor n. Bild"
+    },
+    "CallService!rov22": {
+      "serviceName": "rov/automatik",
+      "requestPayload": "{\"taste\": \"u\"}",
+      "buttonText": "U Transit+Ablegen",
+      "buttonColor": "#1565c0",
+      "editingMode": false,
+      "timeoutSeconds": 5,
+      "foxglovePanelTitle": "U Transit+Ablegen"
+    },
+    "CallService!rov23": {
+      "serviceName": "rov/automatik",
+      "requestPayload": "{\"taste\": \"0\"}",
+      "buttonText": "0 Kette",
+      "buttonColor": "#1565c0",
+      "editingMode": false,
+      "timeoutSeconds": 5,
+      "foxglovePanelTitle": "0 Kette"
+    },
+    "CallService!rov24": {
       "serviceName": "rov/tiefe_halten",
       "requestPayload": "{}",
       "buttonText": "Tiefe halten",
@@ -243,7 +279,7 @@
       "timeoutSeconds": 5,
       "foxglovePanelTitle": "Tiefe halten"
     },
-    "CallService!rov21": {
+    "CallService!rov25": {
       "serviceName": "rov/kurs_halten",
       "requestPayload": "{}",
       "buttonText": "Kurs halten",
@@ -252,7 +288,7 @@
       "timeoutSeconds": 5,
       "foxglovePanelTitle": "Kurs halten"
     },
-    "CallService!rov22": {
+    "CallService!rov26": {
       "serviceName": "rov/disarm",
       "requestPayload": "{}",
       "buttonText": "DISARM",
@@ -261,7 +297,7 @@
       "timeoutSeconds": 5,
       "foxglovePanelTitle": "DISARM"
     },
-    "CallService!rov23": {
+    "CallService!rov27": {
       "serviceName": "rov/automatik",
       "requestPayload": "{\"taste\": \"7\"}",
       "buttonText": "7 Kal. 1,5 s",
@@ -270,7 +306,7 @@
       "timeoutSeconds": 5,
       "foxglovePanelTitle": "7 Kal. 1,5 s"
     },
-    "CallService!rov24": {
+    "CallService!rov28": {
       "serviceName": "rov/automatik",
       "requestPayload": "{\"taste\": \"8\"}",
       "buttonText": "8 Kal. 3 s",
@@ -279,7 +315,7 @@
       "timeoutSeconds": 5,
       "foxglovePanelTitle": "8 Kal. 3 s"
     },
-    "CallService!rov25": {
+    "CallService!rov29": {
       "serviceName": "rov/automatik",
       "requestPayload": "{\"taste\": \"9\"}",
       "buttonText": "9 Kal. 6 s",
@@ -288,7 +324,7 @@
       "timeoutSeconds": 5,
       "foxglovePanelTitle": "9 Kal. 6 s"
     },
-    "CallService!rov26": {
+    "CallService!rov30": {
       "serviceName": "rov/nullen",
       "requestPayload": "{}",
       "buttonText": "Nullen (Z)",
@@ -297,7 +333,7 @@
       "timeoutSeconds": 5,
       "foxglovePanelTitle": "Nullen (Z)"
     },
-    "CallService!rov27": {
+    "CallService!rov31": {
       "serviceName": "tags/neu",
       "requestPayload": "{}",
       "buttonText": "Tags neu",
@@ -306,7 +342,7 @@
       "timeoutSeconds": 5,
       "foxglovePanelTitle": "Tags neu"
     },
-    "CallService!rov28": {
+    "CallService!rov32": {
       "serviceName": "kamera/foto",
       "requestPayload": "{}",
       "buttonText": "Foto",
@@ -315,7 +351,7 @@
       "timeoutSeconds": 5,
       "foxglovePanelTitle": "Foto"
     },
-    "CallService!rov29": {
+    "CallService!rov33": {
       "serviceName": "kamera/serie",
       "requestPayload": "{}",
       "buttonText": "Serie an/aus",
@@ -324,7 +360,7 @@
       "timeoutSeconds": 5,
       "foxglovePanelTitle": "Serie an/aus"
     },
-    "Teleop!rov30": {
+    "Teleop!rov34": {
       "topic": "/cmd_vel",
       "publishRate": 10,
       "upButton": {
@@ -350,7 +386,7 @@
       "autoSendStopOnRelease": true,
       "foxglovePanelTitle": "Vor/Zurueck, Drehen"
     },
-    "Teleop!rov31": {
+    "Teleop!rov35": {
       "topic": "/cmd_vel",
       "publishRate": 10,
       "upButton": {
@@ -376,10 +412,10 @@
       "autoSendStopOnRelease": true,
       "foxglovePanelTitle": "Auf/Ab, Seitwaerts"
     },
-    "Parameters!rov32": {
+    "Parameters!rov36": {
       "foxglovePanelTitle": "autonomie.json"
     },
-    "Plot!rov33": {
+    "Plot!rov37": {
       "paths": [
         {
           "enabled": true,
@@ -416,7 +452,7 @@
       "followingViewWidth": 60.0,
       "foxglovePanelTitle": "Fahrbefehl (-1000..1000)"
     },
-    "Plot!rov34": {
+    "Plot!rov38": {
       "paths": [
         {
           "enabled": true,
@@ -439,7 +475,7 @@
       "followingViewWidth": 60.0,
       "foxglovePanelTitle": "Bild: Ball und Tag (Pixel)"
     },
-    "StateTransitions!rov35": {
+    "StateTransitions!rov39": {
       "paths": [
         {
           "value": "/rov/auto.state",
@@ -455,7 +491,7 @@
       "isSynced": true,
       "foxglovePanelTitle": "Automatik-Zustand"
     },
-    "RawMessages!rov36": {
+    "RawMessages!rov40": {
       "topicPath": "/rov/state",
       "foxglovePanelTitle": "Zustand"
     },
@@ -507,28 +543,32 @@
                   "second": {
                     "direction": "row",
                     "first": "CallService!rov21",
-                    "second": "CallService!rov22",
-                    "splitPercentage": 50.0
+                    "second": {
+                      "direction": "row",
+                      "first": "CallService!rov22",
+                      "second": "CallService!rov23",
+                      "splitPercentage": 50.0
+                    },
+                    "splitPercentage": 33.33
                   },
-                  "splitPercentage": 33.33
+                  "splitPercentage": 25.0
                 },
                 "second": {
                   "direction": "column",
                   "first": {
                     "direction": "row",
-                    "first": "CallService!rov23",
+                    "first": "CallService!rov24",
                     "second": {
                       "direction": "row",
-                      "first": "CallService!rov24",
-                      "second": "CallService!rov25",
+                      "first": "CallService!rov25",
+                      "second": "CallService!rov26",
                       "splitPercentage": 50.0
                     },
                     "splitPercentage": 33.33
                   },
                   "second": {
-                    "direction": "row",
-                    "first": "CallService!rov26",
-                    "second": {
+                    "direction": "column",
+                    "first": {
                       "direction": "row",
                       "first": "CallService!rov27",
                       "second": {
@@ -539,39 +579,55 @@
                       },
                       "splitPercentage": 33.33
                     },
-                    "splitPercentage": 25.0
+                    "second": {
+                      "direction": "row",
+                      "first": "CallService!rov30",
+                      "second": {
+                        "direction": "row",
+                        "first": "CallService!rov31",
+                        "second": {
+                          "direction": "row",
+                          "first": "CallService!rov32",
+                          "second": "CallService!rov33",
+                          "splitPercentage": 50.0
+                        },
+                        "splitPercentage": 33.33
+                      },
+                      "splitPercentage": 25.0
+                    },
+                    "splitPercentage": 50.0
                   },
-                  "splitPercentage": 50.0
+                  "splitPercentage": 33.33
                 },
-                "splitPercentage": 33.33
+                "splitPercentage": 25.0
               },
-              "splitPercentage": 25.0
+              "splitPercentage": 20.0
             },
-            "splitPercentage": 20.0
+            "splitPercentage": 16.67
           }
         },
         {
           "title": "Fahren",
           "layout": {
             "direction": "row",
-            "first": "Teleop!rov30",
-            "second": "Teleop!rov31",
+            "first": "Teleop!rov34",
+            "second": "Teleop!rov35",
             "splitPercentage": 50.0
           }
         },
         {
           "title": "Werte",
-          "layout": "Parameters!rov32"
+          "layout": "Parameters!rov36"
         },
         {
           "title": "Verlauf",
           "layout": {
             "direction": "column",
-            "first": "Plot!rov33",
+            "first": "Plot!rov37",
             "second": {
               "direction": "column",
-              "first": "Plot!rov34",
-              "second": "StateTransitions!rov35",
+              "first": "Plot!rov38",
+              "second": "StateTransitions!rov39",
               "splitPercentage": 50.0
             },
             "splitPercentage": 33.33
@@ -579,11 +635,11 @@
         },
         {
           "title": "Roh",
-          "layout": "RawMessages!rov36"
+          "layout": "RawMessages!rov40"
         }
       ]
     },
-    "RosOut!rov37": {
+    "RosOut!rov41": {
       "topicToRender": "/log",
       "showTime": true,
       "showName": true,
@@ -642,7 +698,7 @@
         "second": {
           "direction": "column",
           "first": "Tab!rov11",
-          "second": "RosOut!rov37",
+          "second": "RosOut!rov41",
           "splitPercentage": 70.0
         },
         "splitPercentage": 18.92

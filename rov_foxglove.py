@@ -66,6 +66,8 @@ DRIVE_TIMEOUT_S = 0.6      # so lange gilt ein Teleop-Befehl aus Foxglove nach d
 DRIVE_LIMIT = 600          # hoechster Schub aus dem Teleop-Panel (von 1000)
 AUTO_NAMES = {"1": "Tags lesen", "2": "Ball greifen", "3": "Transit", "4": "Ablegen", "5": "Tor 1",
               "6": "Anfahrt und Tags lesen",
+              "b": "Ablegen nach Kamerabild", "v": "Tor nach Kamerabild", "0": "Kette",
+              "u": "Transit und Ablegen nach Kamerabild",
               "7": "Kalibrierfahrt 1,5 s", "8": "Kalibrierfahrt 3 s", "9": "Kalibrierfahrt 6 s"}
 
 _NUM = {"type": ["number", "null"]}

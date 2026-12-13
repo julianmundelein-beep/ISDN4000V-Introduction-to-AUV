@@ -45,6 +45,7 @@ import rov_foxglove
 
 from rov_autonomy import (BallPickup, Task1Autonomy, VisionClient, apply_approach, calibration_run, drop_run,
                           gate_run, load_configs, save_values, transit_run)
+from rov_objects import DiscDrop, GatePass, build_mission, load_object_config, load_plan, transit_drop
 from rov_telemetry import Sens, cuboid_faces, nose_line, parse_sens
 
 # Der Controller soll auch wirken, wenn ein anderes Fenster vorn ist (z. B. die Foxglove-App).
@@ -118,7 +119,8 @@ GRIPPER_SPEED_US_S = 600    # Geschwindigkeit bei gedrueckter Taste (us pro Seku
 AUTONOMY_FILE = "autonomie.json"   # am Becken gemessene Werte fuer die Automatik (siehe README)
 AUTO_KEYS = {pygame.K_1: "1", pygame.K_2: "2", pygame.K_3: "3", pygame.K_4: "4", pygame.K_5: "5",
              pygame.K_6: "6",
-             pygame.K_7: "7", pygame.K_8: "8", pygame.K_9: "9"}
+             pygame.K_7: "7", pygame.K_8: "8", pygame.K_9: "9",
+             pygame.K_b: "b", pygame.K_v: "v", pygame.K_0: "0", pygame.K_u: "u"}   # nach Kamerabild: Ablegen, Tor; 0 = Kette
 
 
 class Gripper:
@@ -571,6 +573,14 @@ def run(host: str, tcp_port: int, vision_port: int = VISION_PORT,
             return drop_run(cfg)
         if key == "5":
             return gate_run(cfg)
+        if key == "b":
+            return DiscDrop(load_object_config(config_path), cfg)
+        if key == "v":
+            return GatePass(load_object_config(config_path), cfg)
+        if key == "u":
+            return transit_drop(cfg, load_object_config(config_path))
+        if key == "0":
+            return build_mission(load_plan(config_path), cfg1, cfg, load_object_config(config_path))
         return calibration_run(cfg, {"7": 1.5, "8": 3.0, "9": 6.0}[key])
 
     def note(text: str) -> None:
@@ -759,13 +769,13 @@ def run(host: str, tcp_port: int, vision_port: int = VISION_PORT,
                     note(auto.status)
                 elif not armed:
                     note("Automatik geht nur ARMED")
-                elif auto_key in ("1", "2", "6") and not vision_ok:
+                elif auto_key in ("1", "2", "6", "b", "v", "0", "u") and not vision_ok:
                     note("Diese Automatik braucht den Kamera-Server (bash live_view.sh --vision)")
                 else:
                     auto = make_auto(auto_key)
                     auto_name = auto_key
                     extra.extend(auto.start(now, sens if stage6 else None))
-                    if auto.active and auto_key in ("1", "6"):
+                    if auto.active and auto_key in ("1", "6", "0"):
                         vision.post("/sequence/reset")
                         vision.post("/mode?yolo=0")   # volle Bildrate fuer die Tags
                     note(f"Automatik: {auto.status}")

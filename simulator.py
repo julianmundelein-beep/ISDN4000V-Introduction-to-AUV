@@ -501,6 +501,8 @@ class Simulator:
                 world.note(self.autopilot.toggle(event.unicode, self.clock(), self.armed))
             elif pygame.K_F1 <= event.key <= pygame.K_F6:
                 world.note(self.autopilot.place(str(event.key - pygame.K_F1 + 1)))
+            elif event.key in (pygame.K_F7, pygame.K_F8, pygame.K_F9):
+                world.note(self.autopilot.place({pygame.K_F7: "b", pygame.K_F8: "v", pygame.K_F9: "0"}[event.key]))
             elif event.key == pygame.K_i:
                 self.help_on = not self.help_on
             elif event.key in (pygame.K_UP, pygame.K_DOWN):
@@ -634,7 +636,8 @@ class Simulator:
         hints = ["Sticks/WASD QE RF fahren  Start/Enter ARMED  Back/Leertaste DISARMED",
                  "LT/G Greifer auf  RT/T Greifer zu  LB/H Tiefe halten  RB/J Kurs halten",
                  "N neuer Run  I Hilfe an/aus  Pfeil hoch/runter Kameraneigung  ESC Ende",
-                 "AUTOMATIK 1 Tags  2 Ball  3 Transit  4 Ablegen  5 Tor 1  6 Anfahrt+Tags   F1-F6 Startlage"]
+                 "AUTOMATIK 1 Tags  2 Ball  3 Transit  4 Ablegen  5 Tor 1  6 Anfahrt+Tags   F1-F6 Startlage",
+                 "NACH BILD  B Ablegen  V Tor  0 Kette (Startlage: F7 Ablegen, F8 Tor, F9 Kette)"]
         for i, text in enumerate(hints):
             screen.blit(font.render(text, True, DIM), (14, VIEW[1] + 92 + i * 16))
         gx = 660

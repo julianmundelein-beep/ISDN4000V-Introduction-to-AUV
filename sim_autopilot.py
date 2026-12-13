@@ -11,6 +11,7 @@ from typing import List, Optional, Tuple
 import sim_world as sw
 from rov_autonomy import (BallPickup, ManoeuvreConfig, Task1Autonomy, Task1Config,
                           calibration_run, drop_run, gate_run, transit_run)
+from rov_objects import DiscDrop, GatePass, ObjectConfig, build_mission, transit_drop
 from rov_telemetry import Sens
 
 Control = Tuple[int, int, int, int]
@@ -23,6 +24,10 @@ START_POSES = {
     "4": (0.31, 1.58, 0.55, -90.0),    # in T2C, Bug zur Zielscheibe
     "5": (0.30, 0.33, 0.72, 0.0),      # in T3A, Bug zum lila Tor, unter der Tor-Oberkante
     "6": (3.40, 0.60, 0.30, 180.0),    # Startzone: nach 4 s Fahrt und Ausrollen liegt das Display rechts vom ROV
+    "b": (0.50, 1.60, 0.72, -80.0),    # in T2C, Scheibe schraeg voraus, tief genug, dass sie im Bild liegt
+    "u": (3.05, 1.58, 0.72, 180.0),    # vor dem Rack, Bug zur Scheibenseite, Ball im Greifer
+    "v": (0.70, 1.42, 0.72, 6.0),      # 1,1 m vor dem orangen Tor, seitlich versetzt und leicht schraeg
+    "0": (3.40, 0.60, 0.30, 180.0),    # Kette: Startzone wie bei 6
 }
 
 # Taste -> Name (gleiche Tasten wie in joystick_pc.py)
@@ -33,6 +38,10 @@ AUTO_KEYS = {
     "4": "Task 2: Ablegen",
     "5": "Task 3: Tor 1",
     "6": "Task 1: Anfahrt und Tags lesen",
+    "b": "Task 2: Ablegen nach Kamerabild",
+    "v": "Task 3: Tor nach Kamerabild",
+    "u": "Task 2: Transit und Ablegen nach Kamerabild",
+    "0": "Kette: Tags, Ball, Ablegen, Tore",
     "7": "Kalibrierfahrt 1,5 s",
     "8": "Kalibrierfahrt 3 s",
     "9": "Kalibrierfahrt 6 s",
@@ -67,11 +76,47 @@ def sim_config(world: sw.World, gripper=None) -> ManoeuvreConfig:
     return cfg
 
 
+def sim_object_config(world: sw.World) -> ObjectConfig:
+    cfg = ObjectConfig()
+    cfg.cam_f_px = 320.0 / math.tan(world.hfov / 2.0)
+    cfg.cam_tilt_deg = math.degrees(world.cam_tilt)
+    cfg.center_x = ball_target(world)[0]
+    cfg.gate_depth_m = world.depth - 0.28        # Mitte der Toroeffnung
+    return cfg
+
+
+# Kette fuer das Becken der Skizze (Kurse relativ zum Startkurs, Startzone mit Bug nach links):
+# Tags lesen, zum Rack, Ball greifen, ueber die Tore hinweg nach T2C, ablegen, die drei Tore.
+SIM_PLAN = [
+    {"aufgabe": "tags", "anfahrt": True},
+    {"aufgabe": "strecke", "name": "zum Rack 1", "kurs": 180.0, "strecke_m": 0.95, "tiefe_m": 0.45},
+    {"aufgabe": "strecke", "name": "zum Rack 2", "kurs": -90.0, "strecke_m": 0.95},
+    {"aufgabe": "strecke", "name": "zum Rack 3", "kurs": 180.0, "tiefe_m": 0.72},
+    {"aufgabe": "ball"},
+    # Transit auf der Mittellinie des Beckens (y = 0,93): frei zwischen dem orangen Tor unten und den
+    # Toren oben, und die Scheibe liegt genau voraus. Ueber die Tore hinweg geht es im flachen Becken nicht.
+    {"aufgabe": "strecke", "name": "zur Mittellinie", "kurs": 90.0, "strecke_m": 0.62, "tiefe_m": 0.72},
+    {"aufgabe": "strecke", "name": "Transit", "kurs": 0.0, "strecke_m": 1.50},
+    {"aufgabe": "ablegen"},
+    {"aufgabe": "strecke", "name": "ueber die Scheibe", "strecke_m": 0.55, "tiefe_m": 0.45},
+    {"aufgabe": "strecke", "name": "nach T3A", "kurs": 90.0, "strecke_m": 0.60},
+    {"aufgabe": "strecke", "name": "zum lila Tor", "kurs": 180.0, "tiefe_m": 0.72},
+    {"aufgabe": "tor_zeit"},
+    {"aufgabe": "strecke", "name": "zum orangen Tor", "kurs": -60.0, "strecke_m": 1.35},
+    {"aufgabe": "strecke", "name": "vor das orange Tor", "kurs": 180.0},
+    {"aufgabe": "tor", "farbe": "orange"},
+    {"aufgabe": "strecke", "name": "zum gelben Tor", "kurs": 70.0, "strecke_m": 1.30},
+    {"aufgabe": "strecke", "name": "vor das gelbe Tor", "kurs": 180.0},
+    {"aufgabe": "tor", "farbe": "gelb"},
+]
+
+
 class SimAutopilot:
     def __init__(self, world: sw.World, gripper=None) -> None:
         self.world = world
         self.gripper = gripper
         self.task1_config = Task1Config()
+        self.plan = SIM_PLAN
         self.auto = None
         self.name = ""
         self.servo_us: Optional[int] = None      # letzter SERVO-Befehl der Automatik
@@ -108,6 +153,14 @@ class SimAutopilot:
             return drop_run(cfg)
         if key == "5":
             return gate_run(cfg)
+        if key == "b":
+            return DiscDrop(sim_object_config(self.world), cfg)
+        if key == "v":
+            return GatePass(sim_object_config(self.world), cfg)
+        if key == "u":
+            return transit_drop(cfg, sim_object_config(self.world))
+        if key == "0":
+            return build_mission(self.plan, self.task1_config, cfg, sim_object_config(self.world))
         return calibration_run(cfg, {"7": 1.5, "8": 3.0, "9": 6.0}[key])
 
     def toggle(self, key: str, now: float, armed: bool = True) -> str:
@@ -147,7 +200,13 @@ class SimAutopilot:
             return "Ball im Greifer" if world.held is not None else "kein Ball im Greifer"
         if self.key == "3":
             return "steht in T2C" if world.in_square("T2C") else "steht NICHT in T2C"
-        if self.key == "4":
+        if self.key == "0":
+            return (f"{len(world.tags_read)} von {sw.TAG_COUNT} Tags, "
+                    + ("Ball abgelegt" if world.dropoff > self._dropoff else "Ball NICHT abgelegt")
+                    + f", Tore: {' '.join(world.gate_log) or 'keins'}, Punkte {world.total():.1f}")
+        if self.key == "v":
+            return f"Tor durchfahren: {world.gate_log[-1]}" if world.gate_log else "Tor NICHT gewertet"
+        if self.key in ("4", "b", "u"):
             return "Ball liegt im Korb" if world.dropoff > self._dropoff else "Ball liegt NICHT im Korb"
         if self.key == "5":
             return "lila Tor durchfahren" if "lila" in world.gate_log else "Tor NICHT gewertet"

@@ -343,7 +343,68 @@ class World:
         info["balls"].sort(key=lambda b: -b["r"])
         if info["balls"]:
             info["ball"] = info["balls"][0]
+        info["objects"] = self._objects(cam, right, down, forward, focal)
         return info
+
+    def _objects(self, cam: Vec3, right: Vec3, down: Vec3, forward: Vec3, focal: float) -> List[dict]:
+        """Zielscheibe, Torpfosten und Tore im Bild (Format wie YOLO-Lab/vision/pool_detect.py)."""
+        def project(point: Vec3) -> Optional[Tuple[float, float, float]]:
+            d = (point[0] - cam[0], point[1] - cam[1], point[2] - cam[2])
+            zc = d[0] * forward[0] + d[1] * forward[1] + d[2] * forward[2]
+            if zc < 0.12:
+                return None
+            return (320.0 + focal * (d[0] * right[0] + d[1] * right[1] + d[2] * right[2]) / zc,
+                    240.0 + focal * (d[0] * down[0] + d[1] * down[1] + d[2] * down[2]) / zc, zc)
+
+        def frame(obj: dict, cx: float, cy: float) -> dict:
+            obj["dx"], obj["dy"] = round((cx - 320.0) / 320.0, 3), round((cy - 240.0) / 240.0, 3)
+            return obj
+
+        out: List[dict] = []
+        # Scheibe: Mitte, dazu der naechste und der fernste Punkt des roten Rings
+        radius = TARGET_RADII[-1][1]
+        tx, ty = TARGET_POS
+        ux, uy = tx - cam[0], ty - cam[1]
+        norm = math.hypot(ux, uy) or 1.0
+        ux, uy = ux / norm, uy / norm
+        centre = project((tx, ty, self.depth))
+        near = project((tx - radius * ux, ty - radius * uy, self.depth))
+        far = project((tx + radius * ux, ty + radius * uy, self.depth))
+        if centre and near and far:
+            w = focal * 2.0 * radius / centre[2]
+            h = abs(near[1] - far[1])
+            # erkannt, solange die Mitte im Bild liegt und der Ring nicht zu klein ist
+            # erkannt, solange die Mitte im Bild liegt und der Ring nicht breiter ist als das Bild
+            if 24.0 <= w <= 640.0 and h >= 5.0 and 0.0 < centre[0] < 640.0 and 0.0 < centre[1] < 470.0:
+                out.append(frame({"kind": "scheibe", "cx": round(centre[0], 1), "cy": round(centre[1], 1),
+                                  "w": round(w, 1), "h": round(h, 1), "conf": 1.0}, centre[0], centre[1]))
+        # Pfosten und Tore
+        for gate in GATES:
+            seen = {}
+            for colour, (px, py) in (("rot", gate.red), ("gruen", gate.green)):
+                top = project((px, py, self.depth - GATE_HEIGHT))
+                bottom = project((px, py, self.depth))
+                if not top or not bottom:
+                    continue
+                x = 0.5 * (top[0] + bottom[0])
+                h = bottom[1] - top[1]
+                if h < 25.0 or not 0.0 < x < 640.0 or bottom[1] < 0.0 or top[1] > 480.0:
+                    continue
+                y0, y1 = max(0.0, top[1]), min(480.0, bottom[1])
+                post = {"kind": "pfosten", "farbe": colour, "x": round(x, 1), "y_top": round(y0, 1),
+                        "y_bottom": round(y1, 1), "h": round(h, 1), "conf": 1.0}
+                if top[1] < 0.0 or bottom[1] > 480.0:
+                    post["cut"] = True
+                seen[colour] = post
+                out.append(frame(post, x, 0.5 * (y0 + y1)))
+            if len(seen) == 2:
+                red, green = seen["rot"], seen["gruen"]
+                cx = 0.5 * (red["x"] + green["x"])
+                cy = 0.25 * (red["y_top"] + red["y_bottom"] + green["y_top"] + green["y_bottom"])
+                out.append(frame({"kind": "tor", "cx": round(cx, 1), "cy": round(cy, 1),
+                                  "w": round(abs(green["x"] - red["x"]), 1), "h": round(0.5 * (red["h"] + green["h"]), 1),
+                                  "rot_links": red["x"] < green["x"], "farbe": gate.name, "conf": 1.0}, cx, cy))
+        return out
 
     def sequence_info(self) -> dict:
         """Stand der Tag-Reihenfolge im Format des Kamera-Servers (/sequence)."""
